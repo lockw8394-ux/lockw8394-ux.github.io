@@ -20,6 +20,42 @@
          padding: 10px 12px; border-radius: 12px; line-height: 1.5; font-size: 15px; }
   .user { background: #2b4a7a; margin-left: 12%; }
   .model { background: #222; margin-right: 4%; }
+  .msg-foot { display: flex; gap: 6px; justify-content: flex-end; align-items: center;
+              margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.07);
+              white-space: normal; flex-wrap: wrap; }
+  .vbtn { background: #2c2c38; color: #cbd5e1; font-size: 12px; padding: 4px 10px; border-radius: 14px; line-height: 1.3; }
+  .vbtn.playing { background: #2563eb; color: #fff; }
+  .vbtn.ai-btn { background: #312244; color: #e9d5ff; border: 1px solid #6b21a8; }
+  .vbtn.ai-btn.playing { background: #7c3aed; color: #fff; border-color: #a855f7; }
+  .vbtn:disabled { opacity: .6; cursor: wait; }
+
+  /* ---------- กรอบรูปประกอบสถานที่ & ตัวละครแบบจำหน้าตาถาวร ---------- */
+  .scene-visuals { margin-bottom: 10px; white-space: normal; display: flex; flex-direction: column; gap: 8px; }
+  .loc-card { position: relative; border-radius: 10px; overflow: hidden; background: #181822;
+              border: 1px solid #333; height: 156px; cursor: pointer; }
+  .loc-card img { width: 100%; height: 100%; object-fit: cover; display: block; animation: fadeInImg .45s ease; }
+  .loc-label { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 6px;
+               background: linear-gradient(transparent, rgba(0,0,0,.85)); font-size: 12px; color: #f1f5f9; font-weight: 600; }
+  .char-strip { display: flex; gap: 8px; flex-wrap: wrap; }
+  .char-card { display: flex; align-items: center; gap: 10px; background: #191924; border: 1px solid #383850;
+               border-radius: 10px; padding: 6px 10px 6px 6px; cursor: pointer; max-width: 100%; }
+  .char-ava { width: 68px; height: 68px; border-radius: 8px; overflow: hidden; background: #252535; flex: 0 0 68px; position: relative; }
+  .char-ava img { width: 100%; height: 100%; object-fit: cover; display: block; animation: fadeInImg .45s ease; }
+  .char-info { min-width: 0; }
+  .char-name { font-size: 13px; font-weight: 600; color: #e2e8f0; }
+  .char-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .vis-loading { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+                 font-size: 11px; color: #a78bfa; text-align: center; padding: 4px; box-sizing: border-box;
+                 background: linear-gradient(110deg, #1b1b29 25%, #2a2444 50%, #1b1b29 75%);
+                 background-size: 200% 100%; animation: shimmer 1.6s infinite linear; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  @keyframes fadeInImg { from { opacity: 0; } to { opacity: 1; } }
+  .gal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gal-item { background: #191924; border: 1px solid #333; border-radius: 10px; overflow: hidden; cursor: pointer; }
+  .gal-item img { width: 100%; height: 120px; object-fit: cover; display: block; background: #111; }
+  .gal-item.loc img { height: 96px; }
+  .gal-cap { padding: 6px 8px; font-size: 12px; color: #eee; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
   #status { font-size: 12px; color: #aaa; padding: 0 12px; min-height: 16px; }
   #bar { display: flex; gap: 8px; padding: 8px; background: #1a1a1a; }
   textarea { flex: 1; height: 56px; border-radius: 8px; border: 0; padding: 8px;
@@ -30,9 +66,11 @@
   .choice { display: block; width: 100%; padding: 12px; margin-bottom: 8px; background: #3b7ddd; color: #fff; text-align: left; }
   #cancel { display: block; width: 100%; padding: 10px; background: #444; color: #ddd; }
   .overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-             background: rgba(0,0,0,.75); align-items: center; justify-content: center; padding: 16px; }
+             background: rgba(0,0,0,.78); align-items: center; justify-content: center; padding: 16px; z-index: 20; }
   .box { background: #222; border-radius: 12px; padding: 16px; max-width: 380px; width: 100%; max-height: 90vh; overflow-y: auto; }
-  .box input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border-radius: 8px; border: 0; margin-bottom: 8px; }
+  .box input:not([type="checkbox"]):not([type="range"]), .box select {
+    width: 100%; box-sizing: border-box; padding: 10px; font-size: 15px; border-radius: 8px; border: 0; margin-bottom: 8px; background: #fff; color: #111;
+  }
   .box label { display: block; font-size: 12px; color: #aaa; margin: 6px 0 4px; }
   .box a { color: #7db3ff; }
   .choices { display: flex; flex-direction: column; gap: 6px; margin: 4px 4% 10px 0; }
@@ -50,7 +88,7 @@
   @keyframes hbup { 0%, 100% { background: transparent; } 30% { background: rgba(34,197,94,.35); } }
   .hc { font-size: 12px; color: #ddd; background: #262626; padding: 3px 8px; border-radius: 10px; white-space: nowrap; }
   .hmenu { font-size: 16px; color: #aaa; padding: 0 4px; }
-  #hudTabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; padding-bottom: 4px; }
+  #hudTabs, #galTabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; padding-bottom: 4px; }
   .htab { flex: 0 0 auto; background: #333; color: #ccc; font-size: 13px; padding: 8px 12px; }
   .htab.on { background: #3b7ddd; color: #fff; }
   .hrow { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #333; font-size: 14px; line-height: 1.4; }
@@ -90,7 +128,7 @@
   .useit b { white-space: nowrap; font-weight: 600; }
   .srow { display: flex; gap: 6px; margin-bottom: 10px; }
   .srow button { flex: 1; text-align: center; }
-  #toast { display: none; position: fixed; left: 12px; right: 12px; bottom: 78px; background: rgba(30,30,30,.96); border: 1px solid #444; border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.6; z-index: 5; pointer-events: none; }
+  #toast { display: none; position: fixed; left: 12px; right: 12px; bottom: 78px; background: rgba(30,30,30,.96); border: 1px solid #444; border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.6; z-index: 25; pointer-events: none; }
   .chbtn.locked { background: #262626; color: #777; border: 1px dashed #444; cursor: not-allowed; }
   .chbtn.combat-btn { background: #6b2121; }
   .chbtn.defend-btn { background: #2d4a3e; }
@@ -101,6 +139,9 @@
   .prog-fill { background: linear-gradient(90deg, #3b82f6, #8b5cf6); height: 100%; width: 0%; transition: width .4s ease; }
   .cp-item { display: flex; justify-content: space-between; align-items: center; width: 100%; background: #2c2c38; color: #eee; padding: 10px 12px; margin-bottom: 6px; font-size: 13px; text-align: left; }
   #bgGenBadge { display: none; font-size: 11px; color: #c4b5fd; background: #262042; border: 1px solid #4f46e5; padding: 2px 8px; border-radius: 10px; margin-left: 6px; white-space: nowrap; }
+  .spd-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .spd-btn { flex: 1; background: #333; color: #ccc; padding: 8px 4px; font-size: 13px; }
+  .spd-btn.on { background: #3b7ddd; color: #fff; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -110,6 +151,8 @@
       <span id="bgGenBadge"></span>
     </span>
     <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+      <button id="gallerybtn" title="สมุดภาพตัวละครและสถานที่ที่ค้นพบ">🖼️ อัลบั้ม</button>
+      <button id="soundbtn" title="ตั้งค่าเสียงพากย์ เพลง BGM & รูปภาพ">🔊 เสียง/ภาพ</button>
       <button id="endingsbtn" style="display:none;">🏆 ฉากจบ</button>
       <button id="rewindbtn" style="display:none;">⏪ ย้อนเวลา</button>
       <button id="setupbtn" style="display:none;">📝 ฟอร์ม</button>
@@ -128,9 +171,111 @@
     <button id="send">ส่ง</button>
   </div>
 
+<div id="soundModal" class="overlay">
+  <div class="box" style="max-width:440px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:16px;font-weight:600;">🎛️ ระบบเสียงพากย์ เพลง BGM & ภาพประกอบ</span>
+      <button id="soundClose" style="background:#444;color:#ddd;padding:6px 12px;font-size:13px;">ปิด</button>
+    </div>
+
+    <label style="display:flex;align-items:center;gap:8px;margin:8px 0;color:#eee;font-size:14px;cursor:pointer;">
+      <input type="checkbox" id="sndVisChk" style="width:18px;height:18px;margin:0;">
+      <span>🎨 สร้างและแสดงรูปตัวละคร & สถานที่อัตโนมัติ (จำรูปเดิมถาวร 100%)</span>
+    </label>
+
+    <label style="display:flex;align-items:center;gap:8px;margin:8px 0;color:#eee;font-size:14px;cursor:pointer;">
+      <input type="checkbox" id="sndBgmChk" style="width:18px;height:18px;margin:0;">
+      <span>🎵 เปิดเพลงคลอบรรยากาศ BGM อัตโนมัติ (เปลี่ยนเพลงตอนสำรวจ / ปะทะ / สู้บอส)</span>
+    </label>
+
+    <div style="display:flex;align-items:center;gap:10px;margin:4px 0 8px;">
+      <span style="font-size:12px;color:#aaa;white-space:nowrap;">ความดังเพลง BGM:</span>
+      <input type="range" id="sndBgmVol" min="4" max="45" step="1" style="flex:1;">
+      <span id="sndBgmVolTxt" style="font-size:12px;color:#c4b5fd;min-width:34px;text-align:right;">18%</span>
+    </div>
+    <div class="srow" style="margin-bottom:10px;">
+      <button id="sndTestExploreBgm" class="chbtn" style="font-size:12px;padding:7px 6px;text-align:center;">🌲 ลองเพลงสำรวจ</button>
+      <button id="sndTestBossBgm" class="chbtn combat-btn" style="font-size:12px;padding:7px 6px;text-align:center;">🔥 ลองเพลงสู้บอส</button>
+    </div>
+
+    <label>โหมดอ่านบรรยายเสียงพูดอัตโนมัติ</label>
+    <select id="sndAutoMode">
+      <option value="hybrid">🌟 ลูกผสมอัตโนมัติ (พากย์ AI ฉากเปิด & ฉากจบ / ฉากทั่วไปอ่านไว 0 วิ)</option>
+      <option value="web">⚡ อ่านไว 0 วินาทีทุกฉาก (เสียงติดเครื่อง ฟรีไม่จำกัด)</option>
+      <option value="off">🔇 ปิดอ่านอัตโนมัติ (กดปุ่ม 🔊 หรือ 🎙️ ท้ายข้อความเอง)</option>
+    </select>
+
+    <label>เสียงอ่านภาษาไทยติดเครื่อง (Web Speech — เร็ว 0 วิ)</label>
+    <select id="sndWebVoice"></select>
+
+    <label>ความเร็วการอ่านเสียงติดเครื่อง</label>
+    <div class="spd-row" id="sndRateRow">
+      <button class="spd-btn" data-rate="0.9">0.9x ช้า</button>
+      <button class="spd-btn" data-rate="1">1.0x ปกติ</button>
+      <button class="spd-btn" data-rate="1.15">1.15x กระชับ</button>
+      <button class="spd-btn" data-rate="1.3">1.3x เร็ว</button>
+    </div>
+
+    <label>นักพากย์ AI หลัก — ผู้บรรยายฉาก (Gemini 3.8 TTS)</label>
+    <select id="sndAiNarrator">
+      <option value="Kore">Kore — เสียงหญิงนุ่มลึก น่าฟัง ชัดเจน (แนะนำ)</option>
+      <option value="Charon">Charon — เสียงชายทุ้มขรึม เล่าเรื่องเข้มข้นลึกลับ</option>
+      <option value="Aoede">Aoede — เสียงหญิงอบอุ่น มีชีวิตชีวา</option>
+      <option value="Fenrir">Fenrir — เสียงชายทรงพลัง ดุดัน แอ็กชัน</option>
+      <option value="Zephyr">Zephyr — เสียงใส สดชื่น แนวผจญภัย</option>
+    </select>
+
+    <label>นักพากย์ AI รอง — เสียงบทพูดตัวละครในเครื่องหมาย "..."</label>
+    <select id="sndAiChar">
+      <option value="Puck">Puck — มีชีวิตชีวา อินเนอร์ชัด (แนะนำ)</option>
+      <option value="Leda">Leda — เสียงหญิงอ่อนโยน นุ่มนวล</option>
+      <option value="Orus">Orus — เสียงชายสุขุม จริงจัง</option>
+      <option value="Callirrhoe">Callirrhoe — เสียงหญิงคมชัด มีเสน่ห์</option>
+    </select>
+
+    <label style="display:flex;align-items:center;gap:8px;margin:8px 0;color:#eee;font-size:14px;cursor:pointer;">
+      <input type="checkbox" id="sndSfxChk" style="width:18px;height:18px;margin:0;">
+      <span>⚔️ เปิดเสียงเอฟเฟกต์ประกอบเกม (ทอยเต๋า, ปะทะดาบ, ฟื้นพลัง, ฉากจบ)</span>
+    </label>
+
+    <div class="srow" style="margin-top:8px;">
+      <button id="sndTestWeb" class="chbtn" style="font-size:13px;padding:9px 8px;">🔊 ทดสอบเสียงติดเครื่อง</button>
+      <button id="sndTestAi" class="chbtn chuse" style="font-size:13px;padding:9px 8px;">🎙️ ทดสอบพากย์ AI</button>
+    </div>
+    <button id="sndStopAll" class="choice" style="background:#444;text-align:center;margin:4px 0 0;">⏹️ หยุดเสียงพูดทันที</button>
+  </div>
+</div>
+
+<div id="galleryModal" class="overlay">
+  <div class="box" style="max-width:480px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:16px;font-weight:600;">🖼️ สมุดภาพตัวละคร & สถานที่ (ล็อกถาวร)</span>
+      <button id="galleryClose" style="background:#444;color:#ddd;padding:6px 12px;font-size:13px;">ปิด</button>
+    </div>
+    <div style="font-size:12px;color:#aaa;margin-bottom:8px;">รูปทุกใบที่เคยพบถูกบันทึกถาวรลงเซฟและชีตของคุณ ต่อให้ผ่านไปนานแค่ไหนกลับมาเจอก็ยังเป็นหน้าตาเดิมเสมอ!</div>
+    <div id="galTabs">
+      <button class="htab on" data-gtab="char">👤 ตัวละครที่พบ</button>
+      <button class="htab" data-gtab="loc">🗺️ สถานที่ที่ไปเยือน</button>
+    </div>
+    <div id="galBody"></div>
+  </div>
+</div>
+
+<div id="lightboxModal" class="overlay" style="z-index:30;">
+  <div class="box" style="max-width:500px;text-align:center;">
+    <div id="lbTitle" style="font-size:16px;font-weight:600;margin-bottom:8px;"></div>
+    <img id="lbImg" src="" alt="" style="width:100%;max-height:62vh;object-fit:contain;border-radius:10px;background:#111;">
+    <div id="lbSub" style="font-size:12px;color:#94a3b8;margin:8px 0;">🔒 รูปนี้ถูกล็อกถาวรประจำตัวละคร/สถานที่นี้แล้ว</div>
+    <div class="srow" style="margin-top:8px;margin-bottom:0;">
+      <button id="lbReroll" class="chbtn" style="background:#3b2654;font-size:13px;">🎨 สั่งวาดรูปนี้ใหม่</button>
+      <button id="lbClose" class="chbtn" style="background:#444;font-size:13px;">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+</div>
+
 <div id="modal" class="overlay">
   <div class="box">
-    <div style="margin-bottom:12px;font-size:15px;line-height:1.5;">เริ่มเกมใหม่ เลือกโหมดที่ต้องการเล่น<br><span style="font-size:12px;color:#aaa;">(บันทึกเก่าถูกเก็บไว้ในชีตอีกแท็บ ไม่ถูกลบ)</span></div>
+    <div style="margin-bottom:12px;font-size:15px;line-height:1.5;">เริ่มเกมใหม่ เลือกโหมดที่ต้องการเล่น<br><span style="font-size:12px;color:#aaa;">(บันทึกเก่าและอัลบั้มภาพเก่าถูกเก็บแยกไว้ในชีต ไม่ถูกลบ)</span></div>
     <button class="choice" id="openStoryStart" style="background:linear-gradient(90deg,#4f46e5,#7c3aed);font-weight:600;">⚡ โหมดเนื้อเรื่อง 0 วินาที (เข้าไว + Multi-AI ขนาน)</button>
     <div style="font-size:11px;color:#aaa;margin:-2px 0 10px;">เข้าเล่นบทที่ 1 ทันทีในไม่กี่วินาที ส่วนบทที่ 2–5 ให้ AI หลายตัวช่วยกันปั่นขนานเบื้องหลังจนครบ 5 ฉากจบ!</div>
     <button class="choice" data-preset="magic">🏫 โหมดอิสระ (เดิม): โรงเรียนเวทมนตร์</button>
@@ -171,7 +316,7 @@
       <span style="font-size:15px;">⏪ ย้อนเวลา / โหลดจุดเซฟ</span>
       <button id="rewindClose" style="background:#444;color:#ddd;padding:6px 12px;font-size:13px;">ปิด</button>
     </div>
-    <div style="font-size:12px;color:#aaa;margin-bottom:8px;">เลือกจุดตัดสินใจก่อนหน้า หรือเริ่มเล่นตัวละครเดิมใหม่ตั้งแต่ต้นเรื่อง (ฉากจบที่เคยเก็บได้แล้วจะไม่หาย)</div>
+    <div style="font-size:12px;color:#aaa;margin-bottom:8px;">เลือกจุดตัดสินใจก่อนหน้า หรือเริ่มเล่นตัวละครเดิมใหม่ตั้งแต่ต้นเรื่อง (ฉากจบและอัลบั้มภาพที่เคยพบแล้วจะไม่หาย)</div>
     <div id="rewindList"></div>
   </div>
 </div>
@@ -193,7 +338,7 @@
     <input id="keyInput" type="password" placeholder="วางคีย์ Gemini (AIza...) ที่นี่" autocomplete="off">
     <label>2) Groq API key — ตัวเสริมความเร็วสูง 300+ คำ/วิ & สำรองอัตโนมัติ (ไม่บังคับ ขอฟรีที่ <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>)</label>
     <input id="groqKeyInput" type="password" placeholder="เว้นว่างได้ หรือวางคีย์ Groq (gsk_...) เพื่อเร่งสปีดคู่ขนาน" autocomplete="off">
-    <div style="font-size:11px;color:#888;margin-bottom:8px;">ใส่คีย์เดียวหรือใส่คู่ทั้ง 2 ค่ายก็ได้! ถ้าใส่คู่กัน ระบบจะแบ่งบทให้ทั้ง 2 ค่ายช่วยกันรันขนานพร้อมกันและสลับหนี 503 อัตโนมัติ (คีย์เก็บเฉพาะในเบราว์เซอร์นี้ ไม่ลงชีต)</div>
+    <div style="font-size:11px;color:#888;margin-bottom:8px;">ใส่คีย์เดียวหรือใส่คู่ทั้ง 2 ค่ายก็ได้! (ปุ่ม 🎙️ พากย์เสียง AI สมจริงจะใช้คีย์ Gemini ส่วนเสียงอ่านไว 0 วิ เพลง BGM และรูปประกอบใช้ได้ฟรีตลอด)</div>
     <label>รหัสผู้เล่น (ถ้ามีรหัสเดิมให้ใส่ ถ้าไม่มีกดสร้างผู้เล่นใหม่)</label>
     <input id="codeInput" placeholder="รหัสผู้เล่น" autocomplete="off">
     <button class="choice" id="codeGo">เข้าด้วยรหัสนี้</button>
@@ -273,14 +418,1349 @@
   var sendBtn = document.getElementById('send');
   var statusEl = document.getElementById('status');
 
-  function add(role, text) {
+  // =========================================================================
+  // 🎛️ SOUND, PROCEDURAL BGM & HYBRID VOICE SETTINGS
+  // =========================================================================
+  var soundCfg = {
+    autoMode: 'hybrid',   // 'hybrid' | 'web' | 'off'
+    webVoiceURI: '',
+    rate: 1.0,
+    aiNarrator: 'Kore',
+    aiChar: 'Puck',
+    sfx: true,
+    bgm: true,
+    bgmVol: 0.18,
+    visuals: true
+  };
+  try {
+    var savedSnd = JSON.parse(localStorage.getItem('rpg_sound_cfg') || 'null');
+    if (savedSnd && typeof savedSnd === 'object') Object.assign(soundCfg, savedSnd);
+  } catch (e) {}
+
+  function saveSoundCfg() {
+    try { localStorage.setItem('rpg_sound_cfg', JSON.stringify(soundCfg)); } catch (e) {}
+    updateSoundBtnLabel();
+  }
+
+  function updateSoundBtnLabel() {
+    var btn = document.getElementById('soundbtn');
+    if (!btn) return;
+    if (soundCfg.autoMode === 'off' && !soundCfg.sfx && !soundCfg.bgm) btn.textContent = '🔇 เสียง/ภาพ';
+    else if (bgmState.mood === 'boss' && soundCfg.bgm) btn.textContent = '🔥 BGM บอส';
+    else if (soundCfg.autoMode === 'hybrid') btn.textContent = '🎙️ เสียง/ภาพ';
+    else btn.textContent = '🔊 เสียง/ภาพ';
+  }
+
+  // ---------- 1) Web Audio Context + เสียงเอฟเฟกต์ (SFX) ----------
+  var audioCtx = null;
+  function ensureAudioCtx() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    return audioCtx;
+  }
+
+  function unlockAudioOnFirstGesture() {
+    ensureAudioCtx();
+    if (soundCfg.bgm && bgmState.desiredMood !== 'off' && !bgmState.timer) {
+      startBgmLoop_(bgmState.desiredMood);
+    }
+  }
+  document.addEventListener('pointerdown', unlockAudioOnFirstGesture, { passive: true });
+
+  function playTone_(ctx, freqStart, freqEnd, durSec, type, vol, delaySec, destNode) {
+    var t0 = ctx.currentTime + (delaySec || 0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freqStart, t0);
+    if (freqEnd && freqEnd !== freqStart) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + durSec);
+    }
+    gain.gain.setValueAtTime(Math.max(0.0008, vol || 0.08), t0);
+    gain.gain.exponentialRampToValueAtTime(0.0006, t0 + durSec);
+    osc.connect(gain);
+    gain.connect(destNode || ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + durSec + 0.025);
+  }
+
+  function playSfx(kind) {
+    if (!soundCfg.sfx) return;
+    try {
+      var ctx = ensureAudioCtx();
+      if (!ctx) return;
+      if (kind === 'click') {
+        playTone_(ctx, 520, 680, 0.055, 'triangle', 0.055, 0);
+      } else if (kind === 'dice') {
+        playTone_(ctx, 320, 480, 0.045, 'square', 0.038, 0);
+        playTone_(ctx, 460, 620, 0.045, 'square', 0.038, 0.055);
+        playTone_(ctx, 600, 820, 0.06, 'triangle', 0.055, 0.11);
+      } else if (kind === 'slash') {
+        playTone_(ctx, 740, 160, 0.14, 'sawtooth', 0.075, 0);
+        playTone_(ctx, 180, 75, 0.12, 'triangle', 0.095, 0.04);
+      } else if (kind === 'hurt') {
+        playTone_(ctx, 150, 55, 0.2, 'sawtooth', 0.095, 0);
+      } else if (kind === 'heal') {
+        playTone_(ctx, 523.25, 523.25, 0.11, 'sine', 0.065, 0);
+        playTone_(ctx, 659.25, 659.25, 0.11, 'sine', 0.065, 0.09);
+        playTone_(ctx, 783.99, 1046.5, 0.22, 'triangle', 0.075, 0.18);
+      } else if (kind === 'fanfare') {
+        playTone_(ctx, 523.25, 523.25, 0.14, 'triangle', 0.085, 0);
+        playTone_(ctx, 659.25, 659.25, 0.14, 'triangle', 0.085, 0.12);
+        playTone_(ctx, 783.99, 783.99, 0.14, 'triangle', 0.085, 0.24);
+        playTone_(ctx, 1046.5, 1046.5, 0.45, 'triangle', 0.105, 0.36);
+      } else if (kind === 'death') {
+        playTone_(ctx, 311.13, 293.66, 0.28, 'sawtooth', 0.065, 0);
+        playTone_(ctx, 261.63, 220.0, 0.32, 'sawtooth', 0.065, 0.25);
+        playTone_(ctx, 196.0, 130.81, 0.55, 'triangle', 0.085, 0.52);
+      }
+    } catch (e) {}
+  }
+
+  // ---------- 2) PROCEDURAL BGM ENGINE (เพลงสำรวจ + เพลงปะทะ + เพลงสู้บอส + Auto-Ducking ตอนพากย์เสียง) ----------
+  var bgmState = {
+    mood: 'off',          // 'off' | 'explore' | 'combat' | 'boss' | 'ending'
+    desiredMood: 'off',
+    step: 0,
+    timer: null,
+    masterGain: null,
+    filterNode: null,
+    ducked: false
+  };
+
+  function ensureBgmBus_(ctx) {
+    if (!bgmState.masterGain) {
+      bgmState.filterNode = ctx.createBiquadFilter();
+      bgmState.filterNode.type = 'lowpass';
+      bgmState.filterNode.frequency.value = 950;
+
+      bgmState.masterGain = ctx.createGain();
+      bgmState.masterGain.gain.value = targetBgmGain_();
+      bgmState.filterNode.connect(bgmState.masterGain);
+      bgmState.masterGain.connect(ctx.destination);
+    }
+    return bgmState.filterNode;
+  }
+
+  function targetBgmGain_() {
+    if (!soundCfg.bgm || bgmState.mood === 'off') return 0.0001;
+    var base = Math.max(0.02, Math.min(0.5, Number(soundCfg.bgmVol) || 0.18));
+    // เบาเพลงลงอัตโนมัติขณะมีเสียงพากย์พูดอยู่ เพื่อฟังเสียงพากย์ชัดเจน!
+    return bgmState.ducked ? (base * 0.36) : base;
+  }
+
+  function refreshBgmVolume_() {
+    if (!audioCtx || !bgmState.masterGain) return;
+    try {
+      var now = audioCtx.currentTime;
+      bgmState.masterGain.gain.cancelScheduledValues(now);
+      bgmState.masterGain.gain.setTargetAtTime(targetBgmGain_(), now, 0.25);
+    } catch (e) {}
+  }
+
+  function setBgmDucking(isSpeaking) {
+    bgmState.ducked = !!isSpeaking;
+    refreshBgmVolume_();
+  }
+
+  function playPadChord_(ctx, bus, freqs, durSec, waveType, chordVol) {
+    var t0 = ctx.currentTime;
+    freqs.forEach(function (f, idx) {
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = waveType || 'triangle';
+      osc.frequency.setValueAtTime(f * (idx % 2 === 0 ? 1.002 : 0.998), t0);
+      g.gain.setValueAtTime(0.0005, t0);
+      g.gain.linearRampToValueAtTime(chordVol, t0 + Math.min(0.6, durSec * 0.3));
+      g.gain.exponentialRampToValueAtTime(0.0006, t0 + durSec);
+      osc.connect(g);
+      g.connect(bus);
+      osc.start(t0);
+      osc.stop(t0 + durSec + 0.05);
+    });
+  }
+
+  var EXPLORE_CHORDS = [
+    [146.83, 220.00, 261.63, 329.63],   // Dm9
+    [116.54, 174.61, 220.00, 293.66],   // Bbmaj7
+    [130.81, 196.00, 246.94, 293.66],   // Csus / G
+    [110.00, 164.81, 220.00, 277.18]    // A
+  ];
+  var EXPLORE_NOTES = [440.0, 523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88];
+
+  var ENDING_CHORDS = [
+    [130.81, 196.00, 246.94, 329.63],   // Cmaj7
+    [110.00, 164.81, 220.00, 261.63],   // Am7
+    [174.61, 220.00, 261.63, 349.23],   // Fmaj7
+    [196.00, 246.94, 293.66, 392.00]    // G6
+  ];
+  var ENDING_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 440.0];
+
+  var COMBAT_BASS = [82.41, 82.41, 98.00, 110.00, 123.47, 110.00, 98.00, 82.41]; // E minor ostinato
+  var COMBAT_LEAD = [329.63, 0, 392.00, 440.00, 493.88, 0, 440.00, 369.99];
+
+  var BOSS_BASS = [73.42, 73.42, 77.78, 73.42, 92.50, 87.31, 82.41, 77.78];      // D Phrygian Dominant epic riff!
+  var BOSS_ARP  = [293.66, 311.13, 369.99, 440.00, 587.33, 466.16, 440.00, 369.99];
+  var BOSS_CHORDS = [
+    [146.83, 220.00, 293.66],
+    [155.56, 233.08, 311.13],
+    [185.00, 277.18, 369.99],
+    [146.83, 220.00, 369.99]
+  ];
+
+  function stopBgmTimer_() {
+    if (bgmState.timer) {
+      clearInterval(bgmState.timer);
+      bgmState.timer = null;
+    }
+  }
+
+  function startBgmLoop_(mood) {
+    stopBgmTimer_();
+    bgmState.mood = mood;
+    bgmState.step = 0;
+    updateSoundBtnLabel();
+
+    if (!soundCfg.bgm || mood === 'off') {
+      refreshBgmVolume_();
+      return;
+    }
+    var ctx = ensureAudioCtx();
+    if (!ctx || ctx.state === 'suspended') return;
+    var bus = ensureBgmBus_(ctx);
+
+    if (mood === 'explore' || mood === 'ending') {
+      bgmState.filterNode.frequency.setTargetAtTime(780, ctx.currentTime, 0.3);
+      refreshBgmVolume_();
+      var chords = mood === 'ending' ? ENDING_CHORDS : EXPLORE_CHORDS;
+      var notes = mood === 'ending' ? ENDING_NOTES : EXPLORE_NOTES;
+      var tickExplore = function () {
+        if (!soundCfg.bgm || bgmState.mood !== mood || document.hidden) return;
+        var st = bgmState.step++;
+        if (st % 4 === 0) {
+          var ch = chords[Math.floor(st / 4) % chords.length];
+          playPadChord_(ctx, bus, ch, 3.8, 'triangle', 0.16);
+        }
+        if (st % 2 === 0 || Math.random() < 0.55) {
+          var nf = notes[(st + Math.floor(st / 4)) % notes.length];
+          playTone_(ctx, nf, nf, 0.85, 'sine', 0.11, 0.02, bus);
+        }
+      };
+      tickExplore();
+      bgmState.timer = setInterval(tickExplore, 900);
+      return;
+    }
+
+    if (mood === 'combat') {
+      bgmState.filterNode.frequency.setTargetAtTime(1350, ctx.currentTime, 0.2);
+      refreshBgmVolume_();
+      var tickCombat = function () {
+        if (!soundCfg.bgm || bgmState.mood !== 'combat' || document.hidden) return;
+        var st = bgmState.step++;
+        var bf = COMBAT_BASS[st % COMBAT_BASS.length];
+        playTone_(ctx, bf, bf * 0.99, 0.21, 'sawtooth', 0.22, 0, bus);
+        if (st % 2 === 0) playTone_(ctx, 95, 38, 0.11, 'triangle', 0.28, 0, bus); // จังหวะกลองศึก
+        var lf = COMBAT_LEAD[st % COMBAT_LEAD.length];
+        if (lf && st % 16 >= 4) playTone_(ctx, lf, lf, 0.19, 'triangle', 0.12, 0, bus);
+      };
+      tickCombat();
+      bgmState.timer = setInterval(tickCombat, 240);
+      return;
+    }
+
+    if (mood === 'boss') {
+      bgmState.filterNode.frequency.setTargetAtTime(1850, ctx.currentTime, 0.15);
+      refreshBgmVolume_();
+      var tickBoss = function () {
+        if (!soundCfg.bgm || bgmState.mood !== 'boss' || document.hidden) return;
+        var st = bgmState.step++;
+        var bf = BOSS_BASS[st % BOSS_BASS.length];
+        playTone_(ctx, bf, bf, 0.18, 'sawtooth', 0.26, 0, bus);
+        playTone_(ctx, bf * 2, bf * 2, 0.14, 'triangle', 0.13, 0, bus);
+        // กลองศึกจังหวะหนักแน่นแบบบอสไฟต์
+        if (st % 2 === 0) playTone_(ctx, 120, 36, 0.13, 'sine', 0.34, 0, bus);
+        else if (st % 4 === 3) playTone_(ctx, 180, 65, 0.08, 'triangle', 0.18, 0, bus);
+        // คอร์ดเครื่องทองเหลือง/คอรัสทุกต้นห้อง
+        if (st % 8 === 0) {
+          var bch = BOSS_CHORDS[Math.floor(st / 8) % BOSS_CHORDS.length];
+          playPadChord_(ctx, bus, bch, 1.35, 'sawtooth', 0.11);
+        }
+        // อาร์เพจจิโอความเร็วสูงเพิ่มความเร้าใจ
+        var af = BOSS_ARP[st % BOSS_ARP.length];
+        playTone_(ctx, af, af, 0.15, 'triangle', 0.13, 0, bus);
+      };
+      tickBoss();
+      bgmState.timer = setInterval(tickBoss, 195);
+    }
+  }
+
+  function setBgmMood(mood) {
+    bgmState.desiredMood = mood || 'off';
+    if (!soundCfg.bgm || mood === 'off') {
+      bgmState.mood = 'off';
+      stopBgmTimer_();
+      refreshBgmVolume_();
+      updateSoundBtnLabel();
+      return;
+    }
+    if (bgmState.mood === mood && bgmState.timer) return;
+    startBgmLoop_(mood);
+  }
+
+  function isBossEnemy_(enemyName, toughStr, maxHpVal, chapNum) {
+    if (maxHpVal && maxHpVal >= 130) return true;
+    if (chapNum && chapNum >= 5) return true;
+    if (/เหนือมนุษย์|ระดับตำนาน|แข็งแกร่ง/i.test(String(toughStr || ''))) return true;
+    if (/บอส|ราชา|ราชินี|จักรพรรดิ|จอม|แม่ทัพ|หัวหน้า|มังกร|อสูร|เทพ|ผู้พิทักษ์|ทูตสวรรค์/i.test(String(enemyName || ''))) return true;
+    return false;
+  }
+
+  function syncGameBgmMood() {
+    if (gameMode === 'story' && storySave) {
+      if (storySave.dead) { setBgmMood('off'); return; }
+      var curN = storyBook && storyBook.nodes && storyBook.nodes[storySave.currentNode];
+      if (curN && curN.type === 'ending') { setBgmMood('ending'); return; }
+      if (storySave.combatState) {
+        var cs = storySave.combatState;
+        setBgmMood(isBossEnemy_(cs.enemy, cs.tough, cs.maxHp, curN && curN.chapter) ? 'boss' : 'combat');
+        return;
+      }
+      setBgmMood('explore');
+      return;
+    }
+    if (hud && hud.combat) {
+      setBgmMood(isBossEnemy_(hud.combat.enemy, hud.combat.tough, 0, 0) ? 'boss' : 'combat');
+      return;
+    }
+    if (setup && setup.stage === 'playing' && hud) {
+      setBgmMood('explore');
+    } else {
+      setBgmMood('off');
+    }
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopBgmTimer_();
+    else if (soundCfg.bgm && bgmState.desiredMood !== 'off') startBgmLoop_(bgmState.desiredMood);
+  });
+
+
+  // =========================================================================
+  // 🎨 PERMANENT CHARACTER & LOCATION VISUAL VAULT (IndexedDB + Google Sheet Lock)
+  // =========================================================================
+  var visualMem = {};           // key -> { key, kind, name, aliases, prompt, seed, imageData }
+  var visualGenInFlight = {};   // key -> Promise
+  var idbPromise = null;
+  var galTab = 'char';
+  var currentLightboxKey = '';
+
+  var THAI_PREFIX_STRIP = /^(อาจารย์|ศาสตราจารย์|ท่านผู้เฒ่า|ผู้เฒ่า|ท่านหญิง|ท่านชาย|ท่านลอร์ด|ท่าน|คุณชาย|คุณหนู|คุณ|พี่|น้อง|ลุง|ป้า|น้า|อา|ตา|ยาย|เฒ่า|กัปตัน|หัวหน้า|รองหัวหน้า|แม่ทัพ|ขุนพล|นายพล|ผู้พัน|ผู้กอง|ผู้หมวด|นายอำเภอ|สารวัตร|นักสืบ|หมอ|แพทย์|ดร\.|เจ้าหญิง|เจ้าชาย|องค์หญิง|องค์ชาย|พระราชา|พระราชินี|ราชา|ราชินี|ลอร์ด|เลดี้|เซอร์|ซิสเตอร์|บาทหลวง|หลวงพ่อ|หลวงพี่|เถ้าแก่|แม่ค้า|พ่อค้า|ช่างตีเหล็ก|ผู้คุม)\s*/i;
+
+  function openVisualIdb_() {
+    if (idbPromise) return idbPromise;
+    idbPromise = new Promise(function (resolve) {
+      if (!window.indexedDB) { resolve(null); return; }
+      try {
+        var req = indexedDB.open('rpg_visual_vault_v1', 1);
+        req.onupgradeneeded = function (e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains('visuals')) {
+            db.createObjectStore('visuals', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = function (e) { resolve(e.target.result); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+    return idbPromise;
+  }
+
+  function loadVisualsFromIdb_(playerCode) {
+    return openVisualIdb_().then(function (db) {
+      if (!db || !playerCode) return;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction('visuals', 'readonly');
+          var st = tx.objectStore('visuals');
+          var req = st.getAll();
+          req.onsuccess = function () {
+            var prefix = playerCode + '|';
+            (req.result || []).forEach(function (row) {
+              if (row && row.id && row.id.indexOf(prefix) === 0 && row.rec && row.rec.key) {
+                visualMem[row.rec.key] = row.rec;
+              }
+            });
+            updateGalleryBtnCount();
+            resolve();
+          };
+          req.onerror = function () { resolve(); };
+        } catch (e) { resolve(); }
+      });
+    });
+  }
+
+  function saveVisualToIdb_(playerCode, rec) {
+    if (!playerCode || !rec || !rec.key) return;
+    openVisualIdb_().then(function (db) {
+      if (!db) return;
+      try {
+        var tx = db.transaction('visuals', 'readwrite');
+        tx.objectStore('visuals').put({ id: playerCode + '|' + rec.key, rec: rec });
+      } catch (e) {}
+    });
+  }
+
+  function clearVisualsForPlayerInIdb_(playerCode) {
+    visualMem = {};
+    visualGenInFlight = {};
+    updateGalleryBtnCount();
+    openVisualIdb_().then(function (db) {
+      if (!db || !playerCode) return;
+      try {
+        var tx = db.transaction('visuals', 'readwrite');
+        var st = tx.objectStore('visuals');
+        var req = st.getAllKeys();
+        req.onsuccess = function () {
+          var prefix = playerCode + '|';
+          (req.result || []).forEach(function (k) {
+            if (String(k).indexOf(prefix) === 0) st.delete(k);
+          });
+        };
+      } catch (e) {}
+    });
+  }
+
+  function cleanVisName(s) {
+    return String(s || '')
+      .replace(/\s*\((?:กลุ่ม|บาดเจ็บ|สาหัส|ล้มแล้ว|ยามค่ำ|กลางคืน|กลางวัน|ตอนเช้า|ตอนเย็น|ดึก)\)\s*$/gi, '')
+      .replace(/^[📍👤⚔️🛡️✨\s]+/, '')
+      .trim();
+  }
+
+  function normVisStem(kind, rawName) {
+    var s = cleanVisName(rawName).toLowerCase().replace(/["'“”‘’]/g, '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    if (kind === 'char') {
+      var st = s.replace(THAI_PREFIX_STRIP, '').trim();
+      if (st.length >= 2) s = st;
+    }
+    return s;
+  }
+
+  function upsertLocalVisualMem_(item, overwriteImg) {
+    if (!item || !item.key) return null;
+    var cur = visualMem[item.key];
+    if (!cur) {
+      cur = {
+        key: item.key,
+        kind: item.kind || (item.key.indexOf('loc:') === 0 ? 'loc' : 'char'),
+        name: item.name || item.key.replace(/^(char|loc):/, ''),
+        aliases: Array.isArray(item.aliases) ? item.aliases : [item.name || ''],
+        prompt: item.prompt || '',
+        seed: item.seed || 0,
+        imageData: item.imageData || ''
+      };
+      visualMem[item.key] = cur;
+    } else {
+      if (item.name && !cur.name) cur.name = item.name;
+      if (Array.isArray(item.aliases)) {
+        item.aliases.forEach(function (a) { if (a && cur.aliases.indexOf(a) < 0) cur.aliases.push(a); });
+      }
+      if (item.prompt && (!cur.prompt || overwriteImg)) cur.prompt = item.prompt;
+      if (item.seed && (!cur.seed || overwriteImg)) cur.seed = item.seed;
+      if (item.imageData && (!cur.imageData || overwriteImg)) cur.imageData = item.imageData;
+    }
+    if (cur.imageData) saveVisualToIdb_(code, cur);
+    updateGalleryBtnCount();
+    return cur;
+  }
+
+  function findLocalVisualMatch(kind, rawName) {
+    var stem = normVisStem(kind, rawName);
+    if (!stem) return null;
+    var exactKey = (kind === 'loc' ? 'loc:' : 'char:') + stem;
+    if (visualMem[exactKey]) return visualMem[exactKey];
+    var keys = Object.keys(visualMem);
+    for (var i = 0; i < keys.length; i++) {
+      var r = visualMem[keys[i]];
+      if (r.kind !== kind) continue;
+      var stems = [normVisStem(kind, r.name)].concat((r.aliases || []).map(function (a) { return normVisStem(kind, a); }));
+      if (stems.indexOf(stem) >= 0) return r;
+    }
+    return null;
+  }
+
+  function getProtagonistName_() {
+    var h = (gameMode === 'story' && storySave && storySave.hud) ? storySave.hud : hud;
+    if (!h || !Array.isArray(h.sections)) return '';
+    var cSec = h.sections.filter(function (s) { return s.key === 'character'; })[0];
+    if (!cSec || !Array.isArray(cSec.items)) return '';
+    var rowName = cSec.items.filter(function (it) { return /ชื่อ|name/i.test(it.k || ''); })[0] || cSec.items[0];
+    return rowName ? cleanVisName(rowName.v || '') : '';
+  }
+
+  function syncVisualVaultFromServer() {
+    if (!code) return Promise.resolve();
+    return loadVisualsFromIdb_(code).then(function () {
+      var knownHasImg = {};
+      Object.keys(visualMem).forEach(function (k) {
+        if (visualMem[k] && visualMem[k].imageData) knownHasImg[k] = 1;
+      });
+      return api('visual_list', { code: code, knownHasImg: knownHasImg }).then(function (res) {
+        if (!res || !res.ok || !Array.isArray(res.items)) return;
+        res.items.forEach(function (it) { upsertLocalVisualMem_(it, false); });
+      }).catch(function () {});
+    });
+  }
+
+  // ย่อขนาดไฟล์ภาพด้วย HTML5 Canvas เป็น JPEG คมชัดขนาดกะทัดรัด (<= 36 KB) เพื่อล็อกลงเซลล์ Google Sheet ได้ 100%!
+  function compressImageForSheet_(dataUrl, kind) {
+    if (!dataUrl || dataUrl.indexOf('data:image/svg+xml') === 0) return Promise.resolve(dataUrl);
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var maxW = kind === 'loc' ? 480 : 352;
+          var maxH = kind === 'loc' ? 270 : 352;
+          var scale = Math.min(1, maxW / (img.width || maxW), maxH / (img.height || maxH));
+          var w = Math.max(64, Math.round((img.width || maxW) * scale));
+          var h = Math.max(64, Math.round((img.height || maxH) * scale));
+          var cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          var cx = cv.getContext('2d');
+          cx.drawImage(img, 0, 0, w, h);
+          var out = cv.toDataURL('image/jpeg', 0.76);
+          if (out.length > 41000) out = cv.toDataURL('image/jpeg', 0.62);
+          resolve(out.length <= 42500 ? out : dataUrl);
+        } catch (e) {
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = function () { resolve(dataUrl); };
+      img.src = dataUrl;
+    });
+  }
+
+  // อัปเดตทุกช่องแสดงรูปในหน้าแชทที่รอ key นี้อยู่พร้อมกันทันที
+  function refreshDomSlotsForVisualKey_(vkey, imgSrc) {
+    if (!vkey || !imgSrc) return;
+    var slots = document.querySelectorAll('[data-vslot="' + vkey.replace(/"/g, '\\"') + '"]');
+    Array.prototype.forEach.call(slots, function (el) {
+      el.innerHTML = '';
+      var im = document.createElement('img');
+      im.src = imgSrc;
+      im.alt = vkey;
+      el.appendChild(im);
+    });
+  }
+
+  function ensureVisualGenerated_(rec, forceRegen) {
+    if (!rec || !rec.key) return Promise.resolve(null);
+    if (rec.imageData && !forceRegen) {
+      refreshDomSlotsForVisualKey_(rec.key, rec.imageData);
+      return Promise.resolve(rec.imageData);
+    }
+    if (!forceRegen && visualGenInFlight[rec.key]) return visualGenInFlight[rec.key];
+
+    var job = api('visual_gen', { code: code, key: combinedKey(), entityKey: rec.key, force: !!forceRegen })
+      .then(function (res) {
+        if (!res || !res.ok || !res.imageData) throw new Error((res && res.error) || 'วาดรูปไม่สำเร็จ');
+        return compressImageForSheet_(res.imageData, rec.kind).then(function (compactUrl) {
+          rec.imageData = compactUrl;
+          if (res.seed) rec.seed = res.seed;
+          upsertLocalVisualMem_(rec, true);
+          refreshDomSlotsForVisualKey_(rec.key, compactUrl);
+          if ((!res.savedInSheet || forceRegen) && compactUrl.length <= 42500) {
+            api('visual_save', {
+              code: code,
+              entityKey: rec.key,
+              name: rec.name,
+              prompt: rec.prompt,
+              seed: rec.seed,
+              imageData: compactUrl,
+              force: !!forceRegen
+            }).catch(function () {});
+          }
+          delete visualGenInFlight[rec.key];
+          return compactUrl;
+        });
+      })
+      .catch(function () {
+        delete visualGenInFlight[rec.key];
+        return null;
+      });
+
+    visualGenInFlight[rec.key] = job;
+    return job;
+  }
+
+  function buildLocBannerEl_(rec) {
+    var card = mk('div', 'loc-card');
+    card.setAttribute('data-loc-key', rec.key);
+    var slot = mk('div', '');
+    slot.style.width = '100%';
+    slot.style.height = '100%';
+    slot.setAttribute('data-vslot', rec.key);
+    if (rec.imageData) {
+      var im = document.createElement('img');
+      im.src = rec.imageData;
+      im.alt = rec.name;
+      slot.appendChild(im);
+    } else {
+      slot.appendChild(mk('div', 'vis-loading', '🎨 กำลังวาดสถานที่: ' + rec.name + '...'));
+    }
+    card.appendChild(slot);
+    card.appendChild(mk('div', 'loc-label', '📍 ' + rec.name));
+    card.addEventListener('click', function () { openLightbox(rec.key); });
+    return card;
+  }
+
+  function buildCharCardEl_(rec, isEnemy) {
+    var card = mk('div', 'char-card');
+    card.setAttribute('data-char-key', rec.key);
+    var ava = mk('div', 'char-ava');
+    ava.setAttribute('data-vslot', rec.key);
+    if (rec.imageData) {
+      var im = document.createElement('img');
+      im.src = rec.imageData;
+      im.alt = rec.name;
+      ava.appendChild(im);
+    } else {
+      ava.appendChild(mk('div', 'vis-loading', '🎨 วาดรูป...'));
+    }
+    var info = mk('div', 'char-info');
+    info.appendChild(mk('div', 'char-name', (isEnemy ? '⚔️ ' : '👤 ') + rec.name));
+    info.appendChild(mk('div', 'char-sub', 'กดที่รูปเพื่อขยายใหญ่'));
+    card.appendChild(ava);
+    card.appendChild(info);
+    card.addEventListener('click', function () { openLightbox(rec.key); });
+    return card;
+  }
+
+  // แนบภาพสถานที่และตัวละครลงในกล่องฉาก (ตัวเดิมแสดงทันที 0 วิ! ตัวใหม่สแกนและวาดเติมให้ลื่นๆ)
+  function attachSceneVisualsToBubble_(bubbleEl, rawText, ctxOpts) {
+    if (!soundCfg.visuals || !code || !hasAnyKey()) return;
+    ctxOpts = ctxOpts || {};
+    var wrap = mk('div', 'scene-visuals');
+    wrap.style.display = 'none';
+    bubbleEl.insertBefore(wrap, bubbleEl.firstChild);
+
+    var locBox = mk('div', '');
+    var charStrip = mk('div', 'char-strip');
+    wrap.appendChild(locBox);
+    wrap.appendChild(charStrip);
+
+    var renderedLocKey = '';
+    var renderedChars = {};
+    var protag = getProtagonistName_();
+    var activeH = (gameMode === 'story' && storySave && storySave.hud) ? storySave.hud : hud;
+    var locName = cleanVisName(ctxOpts.location || (activeH && activeH.meta && activeH.meta.location) || '');
+    var enemyName = cleanVisName(ctxOpts.enemy || (activeH && activeH.combat && activeH.combat.enemy) || '');
+
+    var showLoc = function (rec) {
+      if (!rec || !rec.key || renderedLocKey === rec.key) return;
+      renderedLocKey = rec.key;
+      locBox.innerHTML = '';
+      locBox.appendChild(buildLocBannerEl_(rec));
+      wrap.style.display = 'flex';
+      if (!rec.imageData && !ctxOpts.historyReplay) ensureVisualGenerated_(rec, false);
+    };
+
+    var showChar = function (rec) {
+      if (!rec || !rec.key || renderedChars[rec.key]) return;
+      if (protag && normVisStem('char', rec.name) === normVisStem('char', protag)) return;
+      renderedChars[rec.key] = true;
+      var isEn = enemyName && normVisStem('char', rec.name) === normVisStem('char', enemyName);
+      charStrip.appendChild(buildCharCardEl_(rec, isEn));
+      wrap.style.display = 'flex';
+      if (!rec.imageData && !ctxOpts.historyReplay) ensureVisualGenerated_(rec, false);
+    };
+
+    // ขั้นที่ 1: ค้นหาจากคลังความจำในเครื่องทันที (0 วินาที! ถ้าเป็นสถานที่เดิมหรือตัวละครเดิม แสดงรูปเดิมเป๊ะทันที!)
+    if (locName) {
+      var knownLoc = findLocalVisualMatch('loc', locName);
+      if (knownLoc && (knownLoc.imageData || !ctxOpts.historyReplay)) showLoc(knownLoc);
+    }
+    if (enemyName) {
+      var knownEn = findLocalVisualMatch('char', enemyName);
+      if (knownEn && (knownEn.imageData || !ctxOpts.historyReplay)) showChar(knownEn);
+    }
+    Object.keys(visualMem).forEach(function (k) {
+      var r = visualMem[k];
+      if (!r || r.kind !== 'char') return;
+      if (ctxOpts.historyReplay && !r.imageData) return;
+      var checkNames = [r.name].concat(r.aliases || []);
+      for (var i = 0; i < checkNames.length; i++) {
+        var nm = String(checkNames[i] || '').trim();
+        if (nm.length >= 2 && rawText.indexOf(nm) >= 0) {
+          showChar(r);
+          break;
+        }
+      }
+    });
+
+    if (ctxOpts.historyReplay) return;
+
+    // ขั้นที่ 2: สแกนเบื้องหลังเพื่อหาตัวละครหน้าใหม่หรือสถานที่ใหม่ในฉากนี้
+    var knownHasImg = {};
+    Object.keys(visualMem).forEach(function (k) { if (visualMem[k].imageData) knownHasImg[k] = 1; });
+
+    api('visual_scan', {
+      code: code,
+      key: combinedKey(),
+      sceneText: rawText,
+      location: locName,
+      enemy: enemyName,
+      protagonist: protag,
+      knownHasImg: knownHasImg
+    }).then(function (res) {
+      if (!res || !res.ok) return;
+      if (res.location) {
+        var lRec = upsertLocalVisualMem_(res.location, false);
+        showLoc(lRec);
+      }
+      (res.characters || []).forEach(function (c) {
+        var cRec = upsertLocalVisualMem_(c, false);
+        showChar(cRec);
+      });
+    }).catch(function () {});
+  }
+
+  // ---------- สมุดภาพอัลบั้ม (#galleryModal) & ขยายรูป (#lightboxModal) ----------
+  function updateGalleryBtnCount() {
+    var btn = document.getElementById('gallerybtn');
+    if (!btn) return;
+    var cnt = Object.keys(visualMem).filter(function (k) { return visualMem[k] && visualMem[k].imageData; }).length;
+    btn.textContent = cnt > 0 ? ('🖼️ อัลบั้ม (' + cnt + ')') : '🖼️ อัลบั้ม';
+  }
+
+  function renderGalleryModal() {
+    Array.prototype.forEach.call(document.querySelectorAll('#galTabs .htab'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-gtab') === galTab);
+    });
+    var body = document.getElementById('galBody');
+    body.innerHTML = '';
+    var list = Object.keys(visualMem).map(function (k) { return visualMem[k]; })
+      .filter(function (r) { return r && r.kind === galTab && r.imageData; });
+
+    if (!list.length) {
+      body.appendChild(mk('div', 'hnote', galTab === 'char'
+        ? '(ยังไม่มีรูปตัวละครที่พบ — เมื่อเจอกับตัวละครที่มีชื่อในเรื่อง รูปจะถูกสร้างและล็อกเก็บไว้ที่นี่อัตโนมัติ)'
+        : '(ยังไม่มีรูปสถานที่ — เมื่อเดินทางไปยังสถานที่ต่างๆ รูปจะถูกล็อกเก็บไว้ที่นี่อัตโนมัติ)'));
+      return;
+    }
+
+    var grid = mk('div', 'gal-grid');
+    list.forEach(function (r) {
+      var card = mk('div', 'gal-item' + (r.kind === 'loc' ? ' loc' : ''));
+      var im = document.createElement('img');
+      im.src = r.imageData;
+      im.alt = r.name;
+      card.appendChild(im);
+      card.appendChild(mk('div', 'gal-cap', (r.kind === 'loc' ? '📍 ' : '👤 ') + r.name));
+      card.addEventListener('click', function () { openLightbox(r.key); });
+      grid.appendChild(card);
+    });
+    body.appendChild(grid);
+  }
+
+  function openLightbox(vkey) {
+    var rec = visualMem[vkey];
+    if (!rec || !rec.imageData) return;
+    currentLightboxKey = vkey;
+    document.getElementById('lbTitle').textContent = (rec.kind === 'loc' ? '📍 สถานที่: ' : '👤 ตัวละคร: ') + rec.name;
+    document.getElementById('lbImg').src = rec.imageData;
+    document.getElementById('lbSub').textContent = '🔒 รูปนี้ถูกล็อกถาวรประจำ "' + rec.name + '" (เจออีกครั้งเมื่อไหร่ก็ใช้รูปเดิมเสมอ)';
+    document.getElementById('lbReroll').disabled = false;
+    document.getElementById('lbReroll').textContent = '🎨 สั่งวาดรูปนี้ใหม่';
+    document.getElementById('lightboxModal').style.display = 'flex';
+  }
+
+  document.getElementById('gallerybtn').addEventListener('click', function () {
+    renderGalleryModal();
+    document.getElementById('galleryModal').style.display = 'flex';
+  });
+  document.getElementById('galleryClose').addEventListener('click', function () {
+    document.getElementById('galleryModal').style.display = 'none';
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#galTabs .htab'), function (b) {
+    b.addEventListener('click', function () {
+      galTab = b.getAttribute('data-gtab') || 'char';
+      renderGalleryModal();
+    });
+  });
+  document.getElementById('lbClose').addEventListener('click', function () {
+    document.getElementById('lightboxModal').style.display = 'none';
+  });
+  document.getElementById('lbReroll').addEventListener('click', function () {
+    var rec = visualMem[currentLightboxKey];
+    if (!rec) return;
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = '⏳ กำลังวาดรูปใหม่...';
+    ensureVisualGenerated_(rec, true).then(function (newUrl) {
+      btn.disabled = false;
+      btn.textContent = '🎨 สั่งวาดรูปนี้ใหม่';
+      if (newUrl) {
+        document.getElementById('lbImg').src = newUrl;
+        if (document.getElementById('galleryModal').style.display === 'flex') renderGalleryModal();
+        toast(['✅ อัปเดตและล็อกรูปใหม่ของ "' + rec.name + '" เรียบร้อยแล้ว']);
+      } else {
+        toast(['⚠️ วาดรูปใหม่ไม่สำเร็จชั่วคราว รูปเดิมยังคงถูกล็อกไว้ปลอดภัยครับ']);
+      }
+    });
+  });
+
+
+  // =========================================================================
+  // 🎙️ HYBRID VOICE ENGINE (Web Speech 0s + Gemini 3.8 Multi-Speaker TTS)
+  // =========================================================================
+  function cleanTextForSpeech(raw) {
+    var s = String(raw || '');
+    s = s.replace(/\[[a-z_]+:[^\]]*\]/gi, '');
+    s = s.replace(/^🔢\s*Turn:\s*\d+\s*(?:·\s*)?/gm, '');
+    s = s.replace(/📍\s*/g, 'สถานที่ ');
+    s = s.replace(/🕐\s*/g, 'เวลา ');
+    s = s.replace(/\n\s*[A-E][\)\.]\s+.+(?:\n\s*[A-E][\)\.]\s+.+)+$/m, '');
+    try {
+      s = s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '');
+    } catch (e) {
+      s = s.replace(/[⚔️🛡️🎲💥🔥⚡✅💨💚💧❤️💰🎒📌✨🔓🏆💀⏪🔄🌍🏫📝🔑🔗📋💬📖🖼️]/g, '');
+    }
+    s = s.replace(/[═─━]{2,}/g, ' ');
+    s = s.replace(/\|/g, ' , ');
+    s = s.replace(/[ \t]{2,}/g, ' ');
+    return s.trim();
+  }
+
+  var activeVoiceBtn = null;
+  var activeHtmlAudio = null;
+  var webSpeechQueue = [];
+  var webSpeechSpeaking = false;
+  var speechSessionId = 0;
+  var aiAudioCache = {};
+
+  function resetActiveVoiceBtn() {
+    setBgmDucking(false);
+    if (activeVoiceBtn) {
+      activeVoiceBtn.classList.remove('playing');
+      activeVoiceBtn.disabled = false;
+      activeVoiceBtn.textContent = activeVoiceBtn.getAttribute('data-orig-label') || '🔊 ฟัง';
+      activeVoiceBtn = null;
+    }
+  }
+
+  function stopAllSpeech() {
+    speechSessionId += 1;
+    webSpeechQueue = [];
+    webSpeechSpeaking = false;
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    if (activeHtmlAudio) {
+      try { activeHtmlAudio.pause(); activeHtmlAudio.currentTime = 0; } catch (e) {}
+      activeHtmlAudio = null;
+    }
+    resetActiveVoiceBtn();
+  }
+
+  function getThaiVoices() {
+    if (!window.speechSynthesis) return [];
+    var all = window.speechSynthesis.getVoices() || [];
+    return all.filter(function (v) { return /^th(-|_|$)/i.test(v.lang) || /thai|ไทย/i.test(v.name); });
+  }
+
+  function pickSelectedWebVoice() {
+    var th = getThaiVoices();
+    if (!th.length) return null;
+    if (soundCfg.webVoiceURI) {
+      var found = th.filter(function (v) { return v.voiceURI === soundCfg.webVoiceURI; })[0];
+      if (found) return found;
+    }
+    var natural = th.filter(function (v) { return /natural|online|premwadee|niwat|siri|google/i.test(v.name); })[0];
+    return natural || th[0];
+  }
+
+  function splitSpeechSegments(cleanText) {
+    var segments = [];
+    var lines = String(cleanText || '').split(/\n+/);
+    lines.forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      var parts = line.split(/(["“][^"”]{1,350}["”])/g);
+      parts.forEach(function (p) {
+        p = p.trim();
+        if (!p) return;
+        var isQuote = /^["“].*["”]$/.test(p);
+        var txt = p.replace(/^["“]|["”]$/g, '').trim();
+        if (!txt) return;
+        while (txt.length > 175) {
+          var cut = txt.lastIndexOf(' ', 170);
+          if (cut < 60) cut = 170;
+          segments.push({ text: txt.slice(0, cut).trim(), isQuote: isQuote });
+          txt = txt.slice(cut).trim();
+        }
+        if (txt) segments.push({ text: txt, isQuote: isQuote });
+      });
+    });
+    return segments;
+  }
+
+  function pumpWebSpeechQueue_(mySession) {
+    if (mySession !== speechSessionId) return;
+    if (!webSpeechQueue.length) {
+      webSpeechSpeaking = false;
+      resetActiveVoiceBtn();
+      return;
+    }
+    if (!window.speechSynthesis) {
+      webSpeechQueue = [];
+      webSpeechSpeaking = false;
+      resetActiveVoiceBtn();
+      return;
+    }
+    webSpeechSpeaking = true;
+    setBgmDucking(true);
+    var seg = webSpeechQueue.shift();
+    var u = new SpeechSynthesisUtterance(seg.text);
+    u.lang = 'th-TH';
+    var v = pickSelectedWebVoice();
+    if (v) u.voice = v;
+    u.rate = Math.max(0.7, Math.min(1.6, Number(soundCfg.rate) || 1.0));
+    u.pitch = seg.isQuote ? 1.12 : 1.0;
+    u.onend = function () { pumpWebSpeechQueue_(mySession); };
+    u.onerror = function () { pumpWebSpeechQueue_(mySession); };
+    try {
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      webSpeechSpeaking = false;
+      resetActiveVoiceBtn();
+    }
+  }
+
+  function speakWebText(rawText, btn, appendToQueue) {
+    if (!window.speechSynthesis) {
+      if (btn) toast(['⚠️ เบราว์เซอร์นี้ไม่รองรับระบบอ่านออกเสียงติดเครื่อง']);
+      return;
+    }
+    if (btn && activeVoiceBtn === btn) {
+      stopAllSpeech();
+      return;
+    }
+    var clean = cleanTextForSpeech(rawText);
+    if (!clean) return;
+    var segs = splitSpeechSegments(clean);
+    if (!segs.length) return;
+
+    if (!appendToQueue || !webSpeechSpeaking) {
+      stopAllSpeech();
+      if (btn) {
+        activeVoiceBtn = btn;
+        btn.classList.add('playing');
+        btn.textContent = '⏹️ หยุด';
+      }
+      var sess = speechSessionId;
+      webSpeechQueue = segs;
+      pumpWebSpeechQueue_(sess);
+    } else {
+      webSpeechQueue = webSpeechQueue.concat(segs);
+    }
+  }
+
+  function detectSceneStylePrompt(rawText) {
+    var t = String(rawText || '');
+    if (/🏆|ปลดล็อกฉากจบ|Ending/i.test(t)) return 'dramatic, emotional, and memorable Thai audiobook finale narrator';
+    if (/💀|เสียชีวิต|พ่ายแพ้/i.test(t)) return 'somber, tense, and dramatic Thai narrator';
+    if (/⚔️|โจมตี|ศัตรู|ปะทะ|ดาเมจ|ทอย D30/i.test(t)) return 'exciting, fast-paced, and intense Thai action RPG narrator';
+    return 'immersive, natural, and expressive Thai fantasy RPG storyteller';
+  }
+
+  function buildMultiSpeakerParts(cleanText, narStyle) {
+    var parts = [];
+    var chunks = String(cleanText || '').split(/(["“][^"”]{2,400}["”])/g);
+    var hasNar = false, hasChar = false;
+    chunks.forEach(function (c) {
+      c = c.trim();
+      if (!c) return;
+      if (/^["“].*["”]$/.test(c)) {
+        var q = c.replace(/^["“]|["”]$/g, '').trim();
+        if (q.length >= 2) {
+          parts.push({
+            text: q,
+            speechMetadata: { speaker: 'Character', style: 'expressive Thai character dialogue with natural emotion matching the scene' }
+          });
+          hasChar = true;
+        }
+      } else if (c.length >= 2) {
+        parts.push({
+          text: c,
+          speechMetadata: { speaker: 'Narrator', style: narStyle }
+        });
+        hasNar = true;
+      }
+    });
+    if (hasNar && hasChar && parts.length >= 2 && parts.length <= 14) return parts;
+    return null;
+  }
+
+  function base64AudioToWavBlob(b64, mimeType) {
+    var bin = atob(String(b64 || '').replace(/\s/g, ''));
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+
+    if (len > 44 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46) {
+      return new Blob([bytes], { type: 'audio/wav' });
+    }
+    if (mimeType && /mp3|mpeg|ogg/i.test(mimeType)) {
+      return new Blob([bytes], { type: mimeType });
+    }
+
+    var sampleRate = 24000;
+    var mRate = String(mimeType || '').match(/rate=(\d+)/i);
+    if (mRate) sampleRate = Number(mRate[1]) || 24000;
+    var header = new ArrayBuffer(44);
+    var dv = new DataView(header);
+    var ws = function (off, s) { for (var k = 0; k < s.length; k++) dv.setUint8(off + k, s.charCodeAt(k)); };
+    ws(0, 'RIFF');
+    dv.setUint32(4, 36 + len, true);
+    ws(8, 'WAVE');
+    ws(12, 'fmt ');
+    dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true);
+    dv.setUint16(22, 1, true);
+    dv.setUint32(24, sampleRate, true);
+    dv.setUint32(28, sampleRate * 2, true);
+    dv.setUint16(32, 2, true);
+    dv.setUint16(34, 16, true);
+    ws(36, 'data');
+    dv.setUint32(40, len, true);
+    return new Blob([header, bytes], { type: 'audio/wav' });
+  }
+
+  function fetchGeminiTtsModel_(modelName, cleanText, narStyle, gKey) {
+    var is38 = /^gemini-3\.8/i.test(modelName);
+    var narVoice = soundCfg.aiNarrator || 'Kore';
+    var chrVoice = soundCfg.aiChar || 'Puck';
+    if (chrVoice === narVoice) chrVoice = (narVoice === 'Kore') ? 'Puck' : 'Kore';
+
+    var multiParts = is38 ? buildMultiSpeakerParts(cleanText, narStyle) : null;
+    var payload;
+
+    if (multiParts) {
+      payload = {
+        contents: [{ role: 'user', parts: multiParts }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            multiSpeakerVoiceConfig: {
+              speakerVoiceConfigs: [
+                { speaker: 'Narrator', voiceConfig: { prebuiltVoiceConfig: { voiceName: narVoice } } },
+                { speaker: 'Character', voiceConfig: { prebuiltVoiceConfig: { voiceName: chrVoice } } }
+              ]
+            }
+          }
+        }
+      };
+    } else if (is38) {
+      payload = {
+        contents: [{ role: 'user', parts: [{ text: cleanText, speechMetadata: { style: narStyle } }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: narVoice } } }
+        }
+      };
+    } else {
+      payload = {
+        contents: [{ role: 'user', parts: [{ text: cleanText }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: narVoice } } }
+        }
+      };
+    }
+
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent?key=' + encodeURIComponent(gKey);
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok) {
+          var errMsg = (j && j.error && j.error.message) || ('HTTP ' + r.status);
+          throw new Error(r.status + ': ' + errMsg);
+        }
+        var part = j && j.candidates && j.candidates[0] && j.candidates[0].content &&
+                   j.candidates[0].content.parts && j.candidates[0].content.parts[0];
+        var inline = part && (part.inlineData || part.inline_data);
+        if (!inline || !inline.data) throw new Error('ไม่ได้รับข้อมูลเสียงจากโมเดล');
+        return base64AudioToWavBlob(inline.data, inline.mimeType || inline.mime_type || '');
+      });
+    });
+  }
+
+  function playBlobAudio_(blobUrl, btn, mySession) {
+    if (mySession !== speechSessionId) return;
+    var audio = new Audio(blobUrl);
+    activeHtmlAudio = audio;
+    setBgmDucking(true);
+    if (btn) {
+      activeVoiceBtn = btn;
+      btn.disabled = false;
+      btn.classList.add('playing');
+      btn.textContent = '⏹️ หยุด AI';
+    }
+    audio.onended = function () {
+      if (activeHtmlAudio === audio) activeHtmlAudio = null;
+      resetActiveVoiceBtn();
+    };
+    audio.onerror = function () {
+      if (activeHtmlAudio === audio) activeHtmlAudio = null;
+      resetActiveVoiceBtn();
+    };
+    audio.play().catch(function () {
+      if (activeHtmlAudio === audio) activeHtmlAudio = null;
+      resetActiveVoiceBtn();
+    });
+  }
+
+  function speakAiText(rawText, btn, silentFallback) {
+    if (btn && activeVoiceBtn === btn && activeHtmlAudio) {
+      stopAllSpeech();
+      return;
+    }
+    var gKey = String(apiKey || '').trim();
+    if (!gKey) {
+      if (!silentFallback) toast(['ℹ️ พากย์เสียง AI ต้องใช้ Gemini API Key — ระบบสลับอ่านด้วยเสียงติดเครื่องแทนให้ครับ']);
+      speakWebText(rawText, btn, false);
+      return;
+    }
+
+    var clean = cleanTextForSpeech(rawText).slice(0, 2600);
+    if (!clean) return;
+    var cacheKey = (soundCfg.aiNarrator || 'Kore') + '|' + (soundCfg.aiChar || 'Puck') + '|' + clean;
+
+    stopAllSpeech();
+    var mySession = speechSessionId;
+
+    if (aiAudioCache[cacheKey]) {
+      playBlobAudio_(aiAudioCache[cacheKey], btn, mySession);
+      return;
+    }
+
+    if (btn) {
+      activeVoiceBtn = btn;
+      btn.disabled = true;
+      btn.textContent = '⏳ กำลังพากย์ AI...';
+    }
+
+    var narStyle = detectSceneStylePrompt(rawText);
+    var ttsChain = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'];
+
+    var tryNextModel = function (idx) {
+      if (mySession !== speechSessionId) return;
+      if (idx >= ttsChain.length) {
+        resetActiveVoiceBtn();
+        toast(['ℹ️ โควตาเสียงพากย์ AI เต็มชั่วคราว — สลับใช้อ่านเสียงติดเครื่องแทนให้อัตโนมัติครับ']);
+        speakWebText(rawText, null, false);
+        return;
+      }
+      fetchGeminiTtsModel_(ttsChain[idx], clean, narStyle, gKey)
+        .then(function (wavBlob) {
+          var blobUrl = URL.createObjectURL(wavBlob);
+          aiAudioCache[cacheKey] = blobUrl;
+          if (btn) btn.setAttribute('data-orig-label', '🎙️ ฟังซ้ำ AI');
+          playBlobAudio_(blobUrl, btn, mySession);
+        })
+        .catch(function () {
+          tryNextModel(idx + 1);
+        });
+    };
+
+    tryNextModel(0);
+  }
+
+  function triggerAutoNarration(rawText, opts) {
+    opts = opts || {};
+    if (opts.silent || soundCfg.autoMode === 'off') return;
+    if (String(rawText || '').indexOf('⚠️') === 0) return;
+
+    if (soundCfg.autoMode === 'hybrid' && opts.preferAi && String(apiKey || '').trim()) {
+      speakAiText(rawText, opts.aiBtn || null, true);
+    } else {
+      speakWebText(rawText, opts.webBtn || null, true);
+    }
+  }
+
+  // ---------- หน้าต่างตั้งค่าเสียง & ภาพ (#soundModal) ----------
+  var soundModal = document.getElementById('soundModal');
+  function populateVoiceDropdown() {
+    var sel = document.getElementById('sndWebVoice');
+    if (!sel) return;
+    sel.innerHTML = '';
+    var th = getThaiVoices();
+    var optAuto = mk('option', '', th.length ? '✨ อัตโนมัติ (เลือกเสียงไทยที่ดีที่สุดในเครื่อง)' : 'ค่าเริ่มต้นของเบราว์เซอร์ (th-TH)');
+    optAuto.value = '';
+    sel.appendChild(optAuto);
+    th.forEach(function (v) {
+      var op = mk('option', '', v.name + ' (' + v.lang + ')');
+      op.value = v.voiceURI;
+      sel.appendChild(op);
+    });
+    sel.value = soundCfg.webVoiceURI || '';
+  }
+  if (window.speechSynthesis) {
+    populateVoiceDropdown();
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = populateVoiceDropdown;
+    }
+  }
+
+  function syncSoundModalUI() {
+    populateVoiceDropdown();
+    document.getElementById('sndVisChk').checked = soundCfg.visuals !== false;
+    document.getElementById('sndBgmChk').checked = soundCfg.bgm !== false;
+    var volPct = Math.round((Number(soundCfg.bgmVol) || 0.18) * 100);
+    document.getElementById('sndBgmVol').value = String(volPct);
+    document.getElementById('sndBgmVolTxt').textContent = volPct + '%';
+    document.getElementById('sndAutoMode').value = soundCfg.autoMode || 'hybrid';
+    document.getElementById('sndAiNarrator').value = soundCfg.aiNarrator || 'Kore';
+    document.getElementById('sndAiChar').value = soundCfg.aiChar || 'Puck';
+    document.getElementById('sndSfxChk').checked = !!soundCfg.sfx;
+    Array.prototype.forEach.call(document.querySelectorAll('#sndRateRow .spd-btn'), function (b) {
+      b.classList.toggle('on', Math.abs(Number(b.getAttribute('data-rate')) - (soundCfg.rate || 1)) < 0.03);
+    });
+  }
+
+  document.getElementById('soundbtn').addEventListener('click', function () {
+    syncSoundModalUI();
+    soundModal.style.display = 'flex';
+  });
+  document.getElementById('soundClose').addEventListener('click', function () {
+    soundModal.style.display = 'none';
+    syncGameBgmMood();
+  });
+  document.getElementById('sndVisChk').addEventListener('change', function (e) {
+    soundCfg.visuals = e.target.checked;
+    saveSoundCfg();
+  });
+  document.getElementById('sndBgmChk').addEventListener('change', function (e) {
+    soundCfg.bgm = e.target.checked;
+    saveSoundCfg();
+    if (soundCfg.bgm) syncGameBgmMood();
+    else setBgmMood('off');
+  });
+  document.getElementById('sndBgmVol').addEventListener('input', function (e) {
+    var pct = Number(e.target.value) || 18;
+    soundCfg.bgmVol = pct / 100;
+    document.getElementById('sndBgmVolTxt').textContent = pct + '%';
+    saveSoundCfg();
+    refreshBgmVolume_();
+  });
+  document.getElementById('sndTestExploreBgm').addEventListener('click', function () {
+    soundCfg.bgm = true;
+    document.getElementById('sndBgmChk').checked = true;
+    saveSoundCfg();
+    startBgmLoop_('explore');
+  });
+  document.getElementById('sndTestBossBgm').addEventListener('click', function () {
+    soundCfg.bgm = true;
+    document.getElementById('sndBgmChk').checked = true;
+    saveSoundCfg();
+    startBgmLoop_('boss');
+  });
+  document.getElementById('sndAutoMode').addEventListener('change', function (e) {
+    soundCfg.autoMode = e.target.value;
+    if (soundCfg.autoMode === 'off') stopAllSpeech();
+    saveSoundCfg();
+  });
+  document.getElementById('sndWebVoice').addEventListener('change', function (e) {
+    soundCfg.webVoiceURI = e.target.value;
+    saveSoundCfg();
+  });
+  document.getElementById('sndAiNarrator').addEventListener('change', function (e) {
+    soundCfg.aiNarrator = e.target.value;
+    saveSoundCfg();
+  });
+  document.getElementById('sndAiChar').addEventListener('change', function (e) {
+    soundCfg.aiChar = e.target.value;
+    saveSoundCfg();
+  });
+  document.getElementById('sndSfxChk').addEventListener('change', function (e) {
+    soundCfg.sfx = e.target.checked;
+    saveSoundCfg();
+    if (soundCfg.sfx) playSfx('heal');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#sndRateRow .spd-btn'), function (b) {
+    b.addEventListener('click', function () {
+      soundCfg.rate = Number(b.getAttribute('data-rate')) || 1.0;
+      saveSoundCfg();
+      syncSoundModalUI();
+    });
+  });
+  document.getElementById('sndTestWeb').addEventListener('click', function () {
+    speakWebText('สายลมยามค่ำคืนพัดผ่านหอคอยโบราณ "เจ้าพร้อมจะก้าวเข้าสู่การผจญภัยครั้งนี้หรือยัง" เสียงปริศนาดังขึ้นจากเงามืด', this, false);
+  });
+  document.getElementById('sndTestAi').addEventListener('click', function () {
+    speakAiText('สายลมยามค่ำคืนพัดผ่านหอคอยโบราณ "เจ้าพร้อมจะก้าวเข้าสู่การผจญภัยครั้งนี้หรือยัง" เสียงปริศนาดังขึ้นจากเงามืด', this, false);
+  });
+  document.getElementById('sndStopAll').addEventListener('click', stopAllSpeech);
+  updateSoundBtnLabel();
+
+
+  // ---------- ฟังก์ชันแสดงกล่องข้อความแชท พร้อมปุ่มเสียง & รูปประกอบถาวร ----------
+  function add(role, text, opts) {
+    opts = opts || {};
     Array.prototype.forEach.call(document.querySelectorAll('.choices'), function (e) { e.remove(); });
     var d = document.createElement('div');
     d.className = 'msg ' + role;
-    d.textContent = text;
+    var txtSpan = document.createElement('div');
+    txtSpan.textContent = text;
+    d.appendChild(txtSpan);
+
+    var isSpeakableModel = (role === 'model' && String(text).indexOf('⚠️') !== 0 && String(text).trim().length > 6);
+    var webBtn = null, aiBtn = null;
+
+    if (isSpeakableModel) {
+      lastModelText = text;
+      var foot = document.createElement('div');
+      foot.className = 'msg-foot';
+
+      webBtn = document.createElement('button');
+      webBtn.className = 'vbtn';
+      webBtn.textContent = '🔊 ฟัง';
+      webBtn.setAttribute('data-orig-label', '🔊 ฟัง');
+      webBtn.title = 'อ่านออกเสียงทันที 0 วินาที (ฟรีไม่จำกัด)';
+      webBtn.addEventListener('click', function () { speakWebText(text, webBtn, false); });
+
+      aiBtn = document.createElement('button');
+      aiBtn.className = 'vbtn ai-btn';
+      aiBtn.textContent = '🎙️ พากย์ AI';
+      aiBtn.setAttribute('data-orig-label', '🎙️ พากย์ AI');
+      aiBtn.title = 'พากย์เสียง AI สมจริงและแยกเสียงพูดตัวละคร (ใช้คีย์ Gemini)';
+      aiBtn.addEventListener('click', function () { speakAiText(text, aiBtn, false); });
+
+      foot.appendChild(webBtn);
+      foot.appendChild(aiBtn);
+      d.appendChild(foot);
+    }
+
     chat.appendChild(d);
-    if (role === 'model' && String(text).indexOf('⚠️') !== 0) lastModelText = text;
+
+    if (isSpeakableModel && opts.visualScene) {
+      attachSceneVisualsToBubble_(d, text, opts.visualCtx || {});
+    }
+
     chat.scrollTop = chat.scrollHeight;
+
+    if (isSpeakableModel) {
+      triggerAutoNarration(text, { silent: !!opts.silent, preferAi: !!opts.preferAi, webBtn: webBtn, aiBtn: aiBtn });
+    }
   }
 
   var curChoices = { list: [], panel: false };
@@ -323,7 +1803,6 @@
   try { fromLink = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) {}
   if (CODE_RE.test(fromLink)) code = fromLink;
 
-  // รวมคีย์ส่งให้เซิร์ฟเวอร์กระจายโหลดทั้ง Gemini และ Groq อัตโนมัติ
   function combinedKey() {
     var g = String(apiKey || '').trim();
     var q = String(groqKey || '').trim();
@@ -365,6 +1844,7 @@
   var gameMode = 'sandbox';   // 'sandbox' | 'story'
 
   function boot(c) {
+    stopAllSpeech();
     setBusy(true, 'กำลังโหลด...');
     api('start', { code: c })
       .then(function (res) {
@@ -373,21 +1853,33 @@
         try { localStorage.setItem('rpg_code', code); } catch (e) {}
         try { history.replaceState(null, '', '#' + code); } catch (e) {}
 
-        if (res.mode === 'story') {
-          enterStoryMode(res.storyBook, res.storySave);
-          setBusy(false);
-          return;
-        }
+        // โหลดคลังภาพที่ล็อกไว้ทั้งหมดของผู้เล่นคนนี้ขึ้นมาก่อนแสดงฉาก!
+        return syncVisualVaultFromServer().then(function () {
+          if (res.mode === 'story') {
+            enterStoryMode(res.storyBook, res.storySave, true);
+            setBusy(false);
+            return;
+          }
 
-        exitStoryModeUI();
-        setHud(res.hud || null);
-        chat.innerHTML = '';
-        res.history.forEach(function (r) { add(r.role, r.text); });
-        curChoices = { list: res.choices || [], panel: !!res.panel };
-        renderChoices();
-        applyStage(res.stage, true);
-        setBusy(false);
-        syncMemory(finishSync);
+          exitStoryModeUI();
+          setHud(res.hud || null);
+          chat.innerHTML = '';
+          var hist = res.history || [];
+          hist.forEach(function (r, idx) {
+            var isLastModel = (r.role === 'model' && idx === hist.length - 1);
+            add(r.role, r.text, {
+              silent: true,
+              visualScene: isLastModel,
+              visualCtx: { historyReplay: false }
+            });
+          });
+          curChoices = { list: res.choices || [], panel: !!res.panel };
+          renderChoices();
+          applyStage(res.stage, true);
+          syncGameBgmMood();
+          setBusy(false);
+          syncMemory(finishSync);
+        });
       })
       .catch(function (err) { setBusy(false); add('model', '⚠️ ' + err.message); });
   }
@@ -406,7 +1898,6 @@
   function saveKey() {
     var k = document.getElementById('keyInput').value.trim();
     var qk = document.getElementById('groqKeyInput').value.trim();
-    // กรณีผู้เล่นเผลอวางคีย์ gsk_ ลงช่องแรก ให้ย้ายเข้าช่อง Groq อัตโนมัติ
     if (/^gsk_/i.test(k) && !qk) { qk = k; k = ''; }
     if (!k && !qk) {
       document.getElementById('codeMsg').textContent = '⚠️ กรุณาใส่คีย์อย่างน้อย 1 ค่าย (Gemini หรือ Groq)';
@@ -449,6 +1940,8 @@
   else askCode('ยินดีต้อนรับ ใส่ API key ของคุณ (Gemini และ/หรือ Groq) แล้วกดสร้างผู้เล่นใหม่ได้เลย');
 
   function sendText(text) {
+    stopAllSpeech();
+    playSfx('click');
     if (gameMode === 'story') { handleStoryFreeText(text); return; }
     text = String(text || '').trim();
     if (!text || sendBtn.disabled) return;
@@ -458,14 +1951,16 @@
       statusEl.textContent = '⏳ รอบันทึกความจำให้เสร็จ แล้วจะส่งให้อัตโนมัติ: ' + text.slice(0, 40);
       return;
     }
+    var isSlashCmd = /^\s*\//.test(text);
     add('user', text);
     setBusy(true, 'กำลังคิด...');
     api('turn', { code: code, text: text, key: combinedKey() })
       .then(function (res) {
         if (res.ok) {
           curChoices = { list: res.choices || [], panel: !!res.panel };
-          add('model', res.text);
           if (res.hud !== undefined) setHud(res.hud, res.hudEvents);
+          add('model', res.text, { visualScene: !isSlashCmd });
+          syncGameBgmMood();
           renderChoices();
           showSkillPopups(res.skillEvents);
           if (res.memPending) syncMemory(finishSync);
@@ -716,12 +2211,15 @@
 
   Array.prototype.forEach.call(document.querySelectorAll('.choice[data-preset]'), function (btn) {
     btn.addEventListener('click', function () {
+      stopAllSpeech();
+      setBgmMood('off');
       modal.style.display = 'none';
       var preset = btn.getAttribute('data-preset');
       setBusy(true, 'กำลังสร้างเกมใหม่...');
       api('newgame', { code: code, preset: preset })
         .then(function (res) {
           if (!res.ok) { add('model', '⚠️ ' + res.error); setBusy(false); return; }
+          clearVisualsForPlayerInIdb_(code);
           chat.innerHTML = '';
           exitStoryModeUI();
           setHud(null);
@@ -730,7 +2228,7 @@
           lastModelText = '';
           add('model', preset === 'magic'
             ? 'เริ่มเกมใหม่ (โลกโรงเรียนเวทมนตร์) กรอกฟอร์มสร้างตัวละครได้เลย (ถ้าฟอร์มปิดไป กดปุ่ม 📝 ฟอร์มด้านบน)'
-            : 'เริ่มเกมใหม่ ออกแบบโลกในฟอร์มที่เปิดขึ้น (ถ้าฟอร์มปิดไป กดปุ่ม 📝 ฟอร์มด้านบน)');
+            : 'เริ่มเกมใหม่ ออกแบบโลกในฟอร์มที่เปิดขึ้น (ถ้าฟอร์มปิดไป กดปุ่ม 📝 ฟอร์มด้านบน)', { silent: true });
           setBusy(false);
           applyStage(res.stage, true);
         })
@@ -933,9 +2431,10 @@
         setupModal.style.display = 'none';
         applyStage('playing');
         curChoices = { list: res.choices || [], panel: !!res.panel };
-        add('user', res.sent);
-        add('model', res.text);
         if (res.hud !== undefined) setHud(res.hud, res.hudEvents);
+        add('user', res.sent);
+        add('model', res.text, { preferAi: true, visualScene: true });
+        syncGameBgmMood();
         renderChoices();
         showSkillPopups(res.skillEvents);
         if (res.memPending) syncMemory(finishSync);
@@ -1052,6 +2551,7 @@
   function nextSkillPopup() {
     var p = skillQueue.shift();
     if (!p) { skillModal.style.display = 'none'; return; }
+    playSfx('heal');
     var s = p.skill || {};
     document.getElementById('skTitle').textContent = p.type === 'unlock' ? '🔓 ปลดล็อกสกิลแล้ว' : '✨ คุณได้รับสกิลใหม่';
     document.getElementById('skName').textContent = s.name || '';
@@ -1104,7 +2604,7 @@
   });
 
   // =========================================================================
-  // ⚡ STORY MODE v4 (เข้าเล่นบทที่ 1 ทันที + Multi-AI ปั่นบทที่ 2-5 ขนานเบื้องหลัง!)
+  // ⚡ STORY MODE v5 + Hybrid Audio + BGM + Permanent Visuals
   // =========================================================================
   var MAX_AUTO_RETRIES = 20;
   var storyBook = null;
@@ -1113,8 +2613,8 @@
   var storySyncTimer = null;
   var storyRetryTimer = null;
   var storyStepTimer = null;
-  var bgChapterPromises = {};   // เก็บ Promise ของบทที่ 2-5 ที่กำลังรันขนานเบื้องหลัง
-  var bgSessionToken = 0;       // ป้องกันงานเบื้องหลังของเกมเก่าปนกับเกมใหม่
+  var bgChapterPromises = {};
+  var bgSessionToken = 0;
 
   function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
   function localStoryKey() { return 'rpg_story_save_' + code; }
@@ -1180,7 +2680,6 @@
     document.getElementById('rewindbtn').style.display = '';
   }
 
-  // ---------- หน้าต่างเริ่มสร้างโหมดเนื้อเรื่อง (สร้างแค่โครงเรื่อง + บทที่ 1 แล้วเข้าเล่นทันที!) ----------
   var storyStartModal = document.getElementById('storyStartModal');
   document.getElementById('openStoryStart').addEventListener('click', function () {
     modal.style.display = 'none';
@@ -1226,8 +2725,12 @@
   }
 
   function startStoryGeneration(wConcept, cConcept) {
+    stopAllSpeech();
+    setBgmMood('off');
+    ensureAudioCtx();
     if (!hasAnyKey()) { storyStartModal.style.display = 'none'; askCode('⚠️ กรุณาใส่ API key ก่อนสร้างเนื้อเรื่อง'); return; }
     clearStoryTimers();
+    clearVisualsForPlayerInIdb_(code);
     bgSessionToken += 1;
     bgChapterPromises = {};
     storyGenState = { step: 0, world: wConcept, char: cConcept, chaptersMeta: [], busy: true, retryCount: 0, aborted: false };
@@ -1248,7 +2751,6 @@
       ? ' (กำลังสลับ/ลองใหม่อัตโนมัติ รอบที่ ' + storyGenState.retryCount + ')'
       : '';
 
-    // ขั้นที่ 1/2: วาง Blueprint โลกไม่ซ้ำเดิม + 5 ฉากจบ
     if (storyGenState.step === 0) {
       setStoryProg(20,
         '📐 ขั้นที่ 1/2: กำลังออกแบบพล็อตโลกใหม่ ตัวละคร และ 5 ฉากจบ...' + retryNote,
@@ -1273,7 +2775,6 @@
       return;
     }
 
-    // ขั้นที่ 2/2: สร้างเฉพาะบทที่ 1 แล้วตัดเข้าเกมทันที! (บทที่ 2-5 จะยิงขนานเบื้องหลังทันทีที่เข้าเกม)
     var ch1Info = storyGenState.chaptersMeta[0];
     var ch1Title = ch1Info ? ch1Info.title : 'บทเปิดเรื่อง';
     setStoryProg(65,
@@ -1289,10 +2790,11 @@
         storyGenState.busy = false;
         document.getElementById('storyStartClose').textContent = 'ปิด';
         try { localStorage.removeItem(localStoryKey()); } catch (e) {}
+        playSfx('heal');
         setTimeout(function () {
           if (storyGenState.aborted) return;
           storyStartModal.style.display = 'none';
-          enterStoryMode(res.storyBook, res.storySave);
+          enterStoryMode(res.storyBook, res.storySave, false);
         }, 350);
       })
       .catch(onStoryGenError);
@@ -1347,7 +2849,7 @@
     storyGenState.retryCount = 0;
   }
 
-  // ---------- ระบบปั่นบทที่ 2-5 แบบขนานกันเบื้องหลัง (True Parallel Background Pipeline) ----------
+  // ---------- ระบบปั่นบทที่ 2-5 แบบขนานกันเบื้องหลัง ----------
   function isChapterLoaded(chNum) {
     return !!(storyBook && Array.isArray(storyBook.chapters_loaded) && storyBook.chapters_loaded.indexOf(chNum) >= 0);
   }
@@ -1420,7 +2922,6 @@
 
     refreshBgBadgeProgress();
     var myToken = bgSessionToken;
-    // ยิงบทที่ 2, 3, 4, 5 ออกไปพร้อมกันแบบขนาน! (เหลื่อมจังหวะแค่ 250ms เพื่อให้กระจายเข้าหลายโมเดลลื่นที่สุด)
     var missing = [];
     for (var c = 2; c <= total; c++) {
       if (!isChapterLoaded(c)) missing.push(c);
@@ -1434,7 +2935,6 @@
     });
   }
 
-  // ตัวกันชนอัจฉริยะ: ถ้าฉากอยู่ในเครื่องแล้วเปลี่ยนฉากทันที 0 วินาที! ถ้าผู้เล่นกดรัวข้ามไปบทหน้าที่กำลังปั่นอยู่ จะรอรับไม้ต่อให้อัตโนมัติไม่ให้พัง
   function guessChapterFromNodeId(nodeId) {
     var m = String(nodeId || '').match(/^c(\d+)_/i);
     if (m) return Number(m[1]);
@@ -1442,9 +2942,9 @@
     return 0;
   }
 
-  function goToStoryNode(nodeId, isReload) {
+  function goToStoryNode(nodeId, isReload, silentAudio) {
     if (storyBook && storyBook.nodes && storyBook.nodes[nodeId]) {
-      renderStoryNode(nodeId, isReload);
+      renderStoryNode(nodeId, isReload, silentAudio);
       return;
     }
     var targetCh = guessChapterFromNodeId(nodeId);
@@ -1452,15 +2952,14 @@
       setBusy(true, '⚡ กำลังเปิดฉากบทที่ ' + targetCh + ' (AI เบื้องหลังกำลังส่งมอบฉาก)...');
       generateChapterInBackground(targetCh, bgSessionToken).then(function () {
         setBusy(false);
-        renderStoryNode(nodeId, isReload);
+        renderStoryNode(nodeId, isReload, silentAudio);
       });
       return;
     }
-    renderStoryNode(nodeId, isReload);
+    renderStoryNode(nodeId, isReload, silentAudio);
   }
 
-  // ---------- เริ่มเข้าสู่โหมดเนื้อเรื่อง ----------
-  function enterStoryMode(book, serverSave) {
+  function enterStoryMode(book, serverSave, isBootReload) {
     gameMode = 'story';
     bgSessionToken += 1;
     bgChapterPromises = {};
@@ -1508,16 +3007,14 @@
     }
 
     chat.innerHTML = '';
-    add('model', '📖 ' + storyBook.title + '\n' + (storyBook.world_summary || ''));
+    add('model', '📖 ' + storyBook.title + '\n' + (storyBook.world_summary || ''), { silent: true });
     setHud(storySave.hud);
     updateEndingsBtnLabel();
 
-    // เปิดฉากแรกให้เล่นทันที 0 วินาที พร้อมสั่ง AI เบื้องหลังปั่นบทที่ 2-5 ขนานกันทันที!
-    goToStoryNode(storySave.currentNode, true);
+    goToStoryNode(storySave.currentNode, true, !!isBootReload);
     startBackgroundChapterPipeline();
   }
 
-  // ---------- ตัวช่วยจัดการ HUD ฝั่งหน้าเว็บแบบ 0 วินาที ----------
   function getInvSection(h) { return h.sections.filter(function (s) { return s.key === 'inventory'; })[0]; }
   function getSkillSection(h) { return h.sections.filter(function (s) { return s.key === 'skills'; })[0]; }
 
@@ -1657,7 +3154,7 @@
     if (storySave.checkpoints.length > 12) storySave.checkpoints.shift();
   }
 
-  function renderStoryNode(nodeId, isReload) {
+  function renderStoryNode(nodeId, isReload, silentAudio) {
     var node = storyBook.nodes[nodeId];
     if (!node) {
       add('model', '⚠️ ไม่พบข้อมูลฉาก (' + nodeId + ') คุณสามารถกดปุ่ม ⏪ ย้อนเวลา เพื่อกลับไปยังฉากก่อนหน้าได้');
@@ -1666,11 +3163,22 @@
 
     storySave.currentNode = nodeId;
     var evOut = isReload ? { events: [], popups: [] } : applyNodeEffects(node);
+    var isMilestoneScene = (storySave.turn === 1 && nodeId === storyBook.start_node) || node.type === 'ending';
 
     var header = '🔢 Turn: ' + storySave.turn + (node.chapter ? ' · บทที่ ' + node.chapter : '') +
       (node.title ? ' — ' + node.title : '');
     var locLine = [node.location ? '📍 ' + node.location : '', node.time ? '🕐 ' + node.time : ''].filter(Boolean).join('  |  ');
-    add('model', header + (locLine ? '\n' + locLine : '') + '\n\n' + node.text);
+    var enemyInNode = (node.type === 'combat' && node.combat && node.combat.enemy) ? node.combat.enemy : '';
+
+    add('model', header + (locLine ? '\n' + locLine : '') + '\n\n' + node.text, {
+      silent: !!silentAudio,
+      preferAi: isMilestoneScene,
+      visualScene: true,
+      visualCtx: {
+        location: node.location || (storySave.hud && storySave.hud.meta && storySave.hud.meta.location) || '',
+        enemy: enemyInNode
+      }
+    });
 
     var hpBar = findBar(storySave.hud, 'hp');
     if (hpBar && hpBar.cur <= 0) storySave.dead = true;
@@ -1678,20 +3186,27 @@
     if (storySave.dead) {
       storySave.hud.combat = null;
       setHud(storySave.hud, evOut.events);
+      syncGameBgmMood();
       renderDeathScreen('พลังชีวิต (HP) ของคุณลดลงเหลือ 0');
       syncStoryServer(true);
       return;
     }
 
     if (node.type === 'ending') {
+      playSfx('fanfare');
       storySave.hud.combat = null;
       if (storySave.unlockedEndings.indexOf(node.id) < 0) storySave.unlockedEndings.push(node.id);
       setHud(storySave.hud, evOut.events);
+      syncGameBgmMood();
       updateEndingsBtnLabel();
       setBarVisibility(false);
       renderEndingCard(node);
       syncStoryServer(true);
       return;
+    }
+
+    if (!isReload && evOut.events.length) {
+      if (evOut.events.some(function (x) { return /🎒 \+|✨|❤️.*\+/.test(x); })) playSfx('heal');
     }
 
     if (node.type === 'combat' && node.combat) {
@@ -1718,6 +3233,7 @@
       }
       syncCombatHudBar();
       setHud(storySave.hud, evOut.events);
+      syncGameBgmMood();
       showSkillPopups(evOut.popups);
       setBarVisibility(false);
       renderStoryCombatButtons();
@@ -1727,6 +3243,7 @@
 
     storySave.hud.combat = null;
     setHud(storySave.hud, evOut.events);
+    syncGameBgmMood();
     showSkillPopups(evOut.popups);
 
     if (node.type === 'input') {
@@ -1775,6 +3292,8 @@
   }
 
   function chooseStoryOption(ch) {
+    stopAllSpeech();
+    playSfx('click');
     saveCheckpoint();
     var ev = [];
     if (ch.req_item && ch.consume_item) removeStoryItem(ch.req_item, 1, ev);
@@ -1782,7 +3301,7 @@
     add('user', ch.text);
     if (ev.length) toast(ev);
     storySave.turn += 1;
-    goToStoryNode(ch.next, false);
+    goToStoryNode(ch.next, false, false);
   }
 
   function handleStoryFreeText(text) {
@@ -1791,6 +3310,7 @@
     var node = storyBook && storyBook.nodes[storySave.currentNode];
     if (!node || node.type !== 'input') return;
 
+    stopAllSpeech();
     saveCheckpoint();
     add('user', text);
     setBusy(true, 'กำลังประเมินผลคำตอบของคุณ...');
@@ -1802,7 +3322,7 @@
           setBusy(false);
           if (res.transition) add('model', '✨ ' + res.transition);
           storySave.turn += 1;
-          goToStoryNode(res.next, false);
+          goToStoryNode(res.next, false, false);
         })
         .catch(function (err) {
           var msg = String((err && err.message) || err || '');
@@ -1819,7 +3339,7 @@
     sendInputWithRetry(3);
   }
 
-  // ---------- ระบบต่อสู้คำนวณทันที 0 วินาที (D30 Instant Turn-based Combat) ----------
+  // ---------- ระบบต่อสู้คำนวณทันที 0 วินาที ----------
   function getStatBonus(keywordRegex) {
     if (!storySave || !storySave.hud) return 1;
     var st = storySave.hud.sections.filter(function (s) { return s.key === 'stats'; })[0];
@@ -1900,12 +3420,15 @@
     if (mHp) {
       changeStoryBar('hp', Number(mHp[1]), ev);
       removeStoryItem(name, 1, ev);
+      playSfx('heal');
     } else if (mMp) {
       changeStoryBar('mp', Number(mMp[1]), ev);
       removeStoryItem(name, 1, ev);
+      playSfx('heal');
     } else if (/ยา|ฟื้น|อาหาร|น้ำ/i.test(it.name + ' ' + note)) {
       changeStoryBar('hp', 30, ev);
       removeStoryItem(name, 1, ev);
+      playSfx('heal');
     } else {
       toast(['📌 "' + name + '" เป็นไอเท็มสำคัญ/เนื้อเรื่อง เก็บไว้ใช้เมื่อเจอตัวเลือกที่ตรงกัน']);
       return;
@@ -1916,6 +3439,7 @@
   }
 
   function executeCombatTurn(act) {
+    stopAllSpeech();
     var cs = storySave.combatState;
     if (!cs) return;
     var logs = [];
@@ -1923,8 +3447,10 @@
     var atkMod = getStatBonus(/โจมตี|ร่างกาย|กำลัง|แม่น|เวท|body|atk/i);
     var defMod = getStatBonus(/ป้องกัน|อดทน|ไหวพริบ|เร็ว|def|agi/i);
     var roll = Math.floor(Math.random() * 30) + 1;
+    var landedHit = false;
 
     if (act.kind === 'attack') {
+      playSfx('dice');
       add('user', '⚔️ โจมตีใส่ ' + cs.enemy);
       var total = roll + atkMod;
       var dc = cs.atkDc - (cs.debuffs.length * 1);
@@ -1932,6 +3458,7 @@
       if (roll === 30 || total >= dc + 8) {
         var critDmg = 28 + Math.max(0, atkMod * 4);
         cs.curHp = Math.max(0, cs.curHp - critDmg);
+        landedHit = true;
         logs.push('💥 โจมตีเข้าจุดสำคัญเต็มแรง! ' + cs.enemy + ' เสียหลักอย่างหนัก!');
         if (cs.partPool.length && cs.debuffs.length < 3) {
           var db = cs.partPool[cs.debuffs.length % cs.partPool.length];
@@ -1940,6 +3467,7 @@
       } else if (roll > 1 && total >= dc) {
         var dmg = 18 + Math.max(0, atkMod * 3);
         cs.curHp = Math.max(0, cs.curHp - dmg);
+        landedHit = true;
         logs.push('✅ การโจมตีเข้าเป้า! สร้างความเสียหายแก่ ' + cs.enemy);
       } else {
         logs.push('💨 ' + cs.enemy + ' เบี่ยงตัวหลบการโจมตีของคุณได้!');
@@ -1963,8 +3491,10 @@
       if (healMatch) {
         var hAmt = Number(healMatch[1]) + (sk.level - 1) * 5;
         changeStoryBar('hp', hAmt, events);
+        playSfx('heal');
         logs.push('💚 ' + sk.name + ' ฟื้นฟูพลังชีวิตของคุณ!');
       } else {
+        playSfx('dice');
         var pMatch = String(sk.note || '').match(/\[power:(\d+)\]/i);
         var basePow = pMatch ? Number(pMatch[1]) : 32;
         var sTotal = roll + atkMod + 3;
@@ -1972,6 +3502,7 @@
         if (roll > 1 && sTotal >= cs.atkDc - 2) {
           var sDmg = basePow + Math.max(0, atkMod * 3) + (roll >= 24 ? 12 : 0);
           cs.curHp = Math.max(0, cs.curHp - sDmg);
+          landedHit = true;
           logs.push('🔥 "' + sk.name + '" ปะทะเป้าหมายอย่างรุนแรง!');
           if (cs.partPool.length && cs.debuffs.length < 3) {
             var sdb = cs.partPool[cs.debuffs.length % cs.partPool.length];
@@ -1998,20 +3529,25 @@
       removeStoryItem(it.name, 1, events);
       if (cDmg) {
         cs.curHp = Math.max(0, cs.curHp - Number(cDmg[1]));
+        landedHit = true;
         logs.push('💣 ใช้ ' + it.name + ' โจมตีใส่ ' + cs.enemy + ' เต็มๆ!');
       } else if (uMp) {
         changeStoryBar('mp', Number(uMp[1]), events);
+        playSfx('heal');
         logs.push('💧 ฟื้นฟูพลังด้วย ' + it.name);
       } else {
         changeStoryBar('hp', uHp ? Number(uHp[1]) : 35, events);
+        playSfx('heal');
         logs.push('❤️ ฟื้นฟูบาดแผลด้วย ' + it.name);
       }
     } else if (act.kind === 'defend') {
+      playSfx('click');
       add('user', '🛡️ ตั้งการ์ดป้องกันและดูเชิงศัตรู');
       cs.defending = true;
       changeStoryBar('mp', 8, events);
       logs.push('🛡️ คุณตั้งรับอย่างรัดกุม ลดความเสียหายที่จะได้รับลง และฟื้นพลังเล็กน้อย');
     } else if (act.kind === 'flee') {
+      playSfx('dice');
       add('user', '🏃 พยายามหาช่องทางหลบหนี!');
       var fTotal = roll + defMod;
       if (roll === 30 || fTotal >= 13) {
@@ -2020,15 +3556,18 @@
         storySave.combatState = null;
         storySave.hud.combat = null;
         storySave.turn += 1;
-        goToStoryNode(nextAfterFlee, false);
+        goToStoryNode(nextAfterFlee, false, false);
         return;
       } else {
         logs.push('🎲 ทอยหลบหนี D30: ' + roll + ' + ' + defMod + ' = ' + fTotal + ' — ล้มเหลว! ' + cs.enemy + ' ดักทางไว้ได้ทัน!');
       }
     }
 
+    if (landedHit) setTimeout(function () { playSfx('slash'); }, 120);
+
     if (cs.curHp <= 0) {
       syncCombatHudBar();
+      setTimeout(function () { playSfx('heal'); }, 220);
       events.push('🏆 เอาชนะ ' + cs.enemy + ' สำเร็จ!');
       add('model', logs.join('\n') + '\n\n🏆 ' + cs.enemy + ' ล้มลงหมดสภาพ การต่อสู้ยุติลงด้วยชัยชนะของคุณ!');
       var winNode = cs.winNext;
@@ -2036,7 +3575,7 @@
       storySave.hud.combat = null;
       storySave.turn += 1;
       setHud(storySave.hud, events);
-      goToStoryNode(winNode, false);
+      goToStoryNode(winNode, false, false);
       syncStoryServer(true);
       return;
     }
@@ -2052,6 +3591,7 @@
       if (cs.defending) rawDmg = Math.round(rawDmg * 0.4);
       rawDmg = Math.max(3, rawDmg);
       changeStoryBar('hp', -rawDmg, events);
+      setTimeout(function () { playSfx('hurt'); }, 260);
       logs.push('💥 ' + cs.enemy + ' ' + moveTxt + ' (คุณเสีย HP -' + rawDmg + ')');
     }
     cs.defending = false;
@@ -2066,6 +3606,7 @@
       storySave.combatState = null;
       storySave.hud.combat = null;
       setHud(storySave.hud);
+      syncGameBgmMood();
       renderDeathScreen('คุณพ่ายแพ้ในการต่อสู้กับ ' + cs.enemy);
       syncStoryServer(true);
       return;
@@ -2076,6 +3617,7 @@
   }
 
   function renderDeathScreen(reasonText) {
+    playSfx('death');
     Array.prototype.forEach.call(document.querySelectorAll('.choices'), function (e) { e.remove(); });
     setBarVisibility(false);
 
@@ -2101,7 +3643,7 @@
       }
     }
 
-    var bRestartSame = mk('button', 'chbtn', '🔄 เล่นตัวละครเดิมตั้งแต่ฉากแรก (ไม่ต้องรอ AI สร้างใหม่)');
+    var bRestartSame = mk('button', 'chbtn', '🔄 เล่นตัวละครเดิมตั้งแต่ฉากแรก (รูปตัวละครและสถานที่ยังอยู่ครบ)');
     bRestartSame.addEventListener('click', restartSameStoryCharacter);
     box.appendChild(bRestartSame);
 
@@ -2153,6 +3695,7 @@
   }
 
   function restoreStoryCheckpoint(idx) {
+    stopAllSpeech();
     var cp = storySave.checkpoints && storySave.checkpoints[idx];
     if (!cp) return;
     document.getElementById('rewindModal').style.display = 'none';
@@ -2164,13 +3707,14 @@
     storySave.checkpoints = storySave.checkpoints.slice(0, idx + 1);
 
     chat.innerHTML = '';
-    add('model', '⏪ ย้อนเวลากลับมายัง: ' + cp.label);
+    add('model', '⏪ ย้อนเวลากลับมายัง: ' + cp.label, { silent: true });
     setHud(storySave.hud);
-    goToStoryNode(cp.nodeId, true);
+    goToStoryNode(cp.nodeId, true, false);
     syncStoryServer(true);
   }
 
   function restartSameStoryCharacter() {
+    stopAllSpeech();
     document.getElementById('rewindModal').style.display = 'none';
     var keptEndings = (storySave && storySave.unlockedEndings) ? storySave.unlockedEndings.slice() : [];
     storySave = {
@@ -2184,10 +3728,10 @@
       historyLog: []
     };
     chat.innerHTML = '';
-    add('model', '🔄 เริ่มต้นการเดินทางครั้งใหม่ของตัวละครเดิมใน "' + storyBook.title + '"');
+    add('model', '🔄 เริ่มต้นการเดินทางครั้งใหม่ของตัวละครเดิมใน "' + storyBook.title + '"', { silent: true });
     setHud(storySave.hud);
     updateEndingsBtnLabel();
-    goToStoryNode(storySave.currentNode, false);
+    goToStoryNode(storySave.currentNode, false, false);
     syncStoryServer(true);
   }
 
