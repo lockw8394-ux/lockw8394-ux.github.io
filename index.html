@@ -3,47 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RPG GM</title>
+<title>RPG GM — Anime Edition</title>
 <style>
-  html, body { margin: 0; height: 100%; }
+  /* ---------- การดีไซน์สไตล์ Cyberpunk Anime โทนดาร์กม่วง-ฟ้าสุดล้ำ ---------- */
+  :root {
+    --bg-main: #0c0b14;
+    --bg-panel: #141221;
+    --bg-input: #1a172c;
+    --accent: #8b5cf6;
+    --accent-glow: rgba(139, 92, 246, 0.3);
+    --cyan: #06b6d4;
+    --cyan-glow: rgba(6, 182, 212, 0.25);
+    --gold: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --border-color: #2e2a4a;
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  }
+
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg-main); color: var(--text-primary); }
   body {
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: #111; color: #eee;
     display: flex; flex-direction: column;
     height: 100vh; height: 100dvh;
+    overflow: hidden;
   }
-  #top { display: flex; justify-content: space-between; align-items: center;
-         padding: 8px 12px; background: #1a1a1a; font-size: 13px; color: #aaa; gap: 6px; }
-  #top button { background: #333; color: #ddd; font-size: 12px; padding: 6px 10px; }
-  #chat { flex: 1; overflow-y: auto; padding: 12px; }
-  .msg { white-space: pre-wrap; word-break: break-word; margin: 8px 0;
-         padding: 10px 12px; border-radius: 12px; line-height: 1.5; font-size: 15px; }
-  .user { background: #2b4a7a; margin-left: 12%; }
-  .model { background: #222; margin-right: 4%; }
-  .msg-foot { display: flex; gap: 6px; justify-content: flex-end; align-items: center;
-              margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.07);
-              white-space: normal; flex-wrap: wrap; }
-  .vbtn { background: #2c2c38; color: #cbd5e1; font-size: 12px; padding: 4px 10px; border-radius: 14px; line-height: 1.3; }
-  .vbtn.playing { background: #2563eb; color: #fff; }
-  .vbtn.ai-btn { background: #312244; color: #e9d5ff; border: 1px solid #6b21a8; }
-  .vbtn.ai-btn.playing { background: #7c3aed; color: #fff; border-color: #a855f7; }
-  .vbtn:disabled { opacity: .6; cursor: wait; }
 
-  /* ---------- กรอบรูปประกอบสถานที่ & ตัวละครแบบจำหน้าตาถาวร ---------- */
-  .scene-visuals { margin-bottom: 10px; white-space: normal; display: flex; flex-direction: column; gap: 8px; }
-  .loc-card { position: relative; border-radius: 10px; overflow: hidden; background: #181822;
-              border: 1px solid #333; height: 156px; cursor: pointer; }
+  /* แถบด้านบนดีไซน์ใหม่ */
+  #top {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 16px; background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    font-size: 13px; gap: 8px; z-index: 10;
+  }
+  #top button {
+    background: #221f3b; color: var(--text-primary); font-size: 12px;
+    padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 20px;
+    transition: all 0.2s ease; cursor: pointer;
+  }
+  #top button:hover { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+
+  /* แสดงสเตตัสแบบแท่งพริ้วไหว */
+  #hudbar {
+    display: none; align-items: center; gap: 10px; padding: 8px 16px;
+    background: #110e1c; border-bottom: 1px solid var(--border-color);
+    overflow-x: auto; z-index: 9;
+  }
+  /* รูปโปรไฟล์อนิเมะฝั่งซ้ายของ HUD */
+  #hudPlayerAva {
+    width: 32px; height: 32px; border-radius: 50%; overflow: hidden;
+    background: #252535; border: 1.5px solid var(--cyan); flex-shrink: 0;
+    cursor: pointer; display: none; box-shadow: 0 0 6px var(--cyan-glow);
+  }
+  #hudPlayerAva img { width: 100%; height: 100%; object-fit: cover; }
+
+  .hb { min-width: 90px; flex: 1; border-radius: 8px; padding: 2px 6px; background: rgba(255,255,255,0.02); }
+  .hb-t { font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; white-space: nowrap; display: flex; justify-content: space-between; }
+  .hb-track { height: 6px; background: #1e1b30; border-radius: 3px; overflow: hidden; }
+  .hb-fill { height: 100%; width: 0; transition: width .4s ease; border-radius: 3px; }
+  .hb.down { animation: hbdown .8s; }
+  .hb.up { animation: hbup .8s; }
+  @keyframes hbdown { 0%, 100% { background: transparent; } 30% { background: rgba(239,68,68,0.25); } }
+  @keyframes hbup { 0%, 100% { background: transparent; } 30% { background: rgba(16,185,129,0.2); } }
+  .hc { font-size: 12px; color: #fff; background: #221e3b; padding: 4px 10px; border-radius: 12px; white-space: nowrap; border: 1px solid var(--border-color); }
+  .hmenu { font-size: 15px; color: var(--text-secondary); padding: 0 4px; cursor: pointer; }
+
+  /* พื้นที่แชทหลัก */
+  #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg {
+    white-space: pre-wrap; word-break: break-word; max-width: 84%;
+    padding: 12px 16px; border-radius: 16px; line-height: 1.6; font-size: 15px;
+    box-shadow: var(--card-shadow); animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  
+  .user { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 2px; }
+  .model { background: var(--bg-panel); border: 1px solid var(--border-color); align-self: flex-start; border-bottom-left-radius: 2px; }
+  
+  /* ตัวคุมเสียงพูดท้ายข้อความ */
+  .msg-foot {
+    display: flex; gap: 6px; justify-content: flex-end; align-items: center;
+    margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.05);
+  }
+  .vbtn {
+    background: #1c1a30; color: var(--text-secondary); font-size: 11px;
+    padding: 4px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.2s; cursor: pointer;
+  }
+  .vbtn:hover { color: #fff; background: #2b2849; }
+  .vbtn.playing { background: var(--cyan); color: #fff; border-color: var(--cyan); box-shadow: 0 0 6px var(--cyan-glow); }
+  .vbtn.ai-btn { background: #241935; color: #d8b4fe; border-color: #581c87; }
+  .vbtn.ai-btn:hover { background: #3b225c; }
+  .vbtn.ai-btn.playing { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+  .vbtn:disabled { opacity: .5; cursor: wait; }
+
+  /* แสดงรูปถาวรล้อมกรอบสวยงาม */
+  .scene-visuals { margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .loc-card {
+    position: relative; border-radius: 12px; overflow: hidden; background: #131124;
+    border: 1.5px solid var(--border-color); height: 168px; cursor: pointer;
+    box-shadow: var(--card-shadow); transition: all 0.25s ease;
+  }
+  .loc-card:hover { border-color: var(--cyan); transform: scale(1.01); }
   .loc-card img { width: 100%; height: 100%; object-fit: cover; display: block; animation: fadeInImg .45s ease; }
-  .loc-label { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 6px;
-               background: linear-gradient(transparent, rgba(0,0,0,.85)); font-size: 12px; color: #f1f5f9; font-weight: 600; }
+  .loc-label {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 12px 8px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.92));
+    font-size: 12px; color: #f1f5f9; font-weight: 600; display: flex; align-items: center; gap: 6px;
+  }
   .char-strip { display: flex; gap: 8px; flex-wrap: wrap; }
-  .char-card { display: flex; align-items: center; gap: 10px; background: #191924; border: 1px solid #383850;
-               border-radius: 10px; padding: 6px 10px 6px 6px; cursor: pointer; max-width: 100%; }
-  .char-ava { width: 68px; height: 68px; border-radius: 8px; overflow: hidden; background: #252535; flex: 0 0 68px; position: relative; }
+  .char-card {
+    display: flex; align-items: center; gap: 12px; background: var(--bg-panel);
+    border: 1.5px solid var(--border-color); border-radius: 12px; padding: 6px;
+    cursor: pointer; max-width: 100%; box-shadow: var(--card-shadow); transition: all 0.2s ease;
+  }
+  .char-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .char-ava { width: 62px; height: 62px; border-radius: 8px; overflow: hidden; background: #1b1a2e; flex: 0 0 62px; position: relative; }
   .char-ava img { width: 100%; height: 100%; object-fit: cover; display: block; animation: fadeInImg .45s ease; }
-  .char-info { min-width: 0; }
-  .char-name { font-size: 13px; font-weight: 600; color: #e2e8f0; }
-  .char-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .char-info { min-width: 0; padding-right: 4px; }
+  .char-name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+  .char-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
   .vis-loading { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
                  font-size: 11px; color: #a78bfa; text-align: center; padding: 4px; box-sizing: border-box;
                  background: linear-gradient(110deg, #1b1b29 25%, #2a2444 50%, #1b1b29 75%);
@@ -56,98 +136,102 @@
   .gal-item.loc img { height: 96px; }
   .gal-cap { padding: 6px 8px; font-size: 12px; color: #eee; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  #status { font-size: 12px; color: #aaa; padding: 0 12px; min-height: 16px; }
-  #bar { display: flex; gap: 8px; padding: 8px; background: #1a1a1a; }
-  textarea { flex: 1; height: 56px; border-radius: 8px; border: 0; padding: 8px;
-             font-size: 16px; font-family: inherit; resize: none; }
-  button { border: 0; border-radius: 8px; padding: 0 16px; font-size: 16px; cursor: pointer; }
-  #send { background: #3b7ddd; color: #fff; }
-  #send:disabled { background: #555; }
-  .choice { display: block; width: 100%; padding: 12px; margin-bottom: 8px; background: #3b7ddd; color: #fff; text-align: left; }
-  #cancel { display: block; width: 100%; padding: 10px; background: #444; color: #ddd; }
-  .overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-             background: rgba(0,0,0,.78); align-items: center; justify-content: center; padding: 16px; z-index: 20; }
-  .box { background: #222; border-radius: 12px; padding: 16px; max-width: 380px; width: 100%; max-height: 90vh; overflow-y: auto; }
-  .box input:not([type="checkbox"]):not([type="range"]), .box select {
-    width: 100%; box-sizing: border-box; padding: 10px; font-size: 15px; border-radius: 8px; border: 0; margin-bottom: 8px; background: #fff; color: #111;
-  }
-  .box label { display: block; font-size: 12px; color: #aaa; margin: 6px 0 4px; }
-  .box a { color: #7db3ff; }
-  .choices { display: flex; flex-direction: column; gap: 6px; margin: 4px 4% 10px 0; }
-  .chbtn { background: #2a3f66; color: #fff; text-align: left; padding: 10px 12px; font-size: 14px; line-height: 1.4; white-space: normal; }
-  #cmdbtn { background: #333; color: #ddd; padding: 0 12px; }
-  #cmdGrid button { background: #333; color: #eee; font-size: 14px; padding: 10px 6px; text-align: left; }
-  #hudbar { display: none; align-items: center; gap: 8px; padding: 6px 12px; background: #161616; border-bottom: 1px solid #2a2a2a; overflow-x: auto; cursor: pointer; }
-  .hb { min-width: 92px; flex: 1; border-radius: 6px; padding: 2px 4px; }
-  .hb-t { font-size: 11px; color: #ccc; margin-bottom: 3px; white-space: nowrap; }
-  .hb-track { height: 8px; background: #2b2b2b; border-radius: 4px; overflow: hidden; }
-  .hb-fill { height: 100%; width: 0; transition: width .5s ease; border-radius: 4px; }
-  .hb.down { animation: hbdown .8s; }
-  .hb.up { animation: hbup .8s; }
-  @keyframes hbdown { 0%, 100% { background: transparent; } 30% { background: rgba(229,72,77,.4); } }
-  @keyframes hbup { 0%, 100% { background: transparent; } 30% { background: rgba(34,197,94,.35); } }
-  .hc { font-size: 12px; color: #ddd; background: #262626; padding: 3px 8px; border-radius: 10px; white-space: nowrap; }
-  .hmenu { font-size: 16px; color: #aaa; padding: 0 4px; }
-  #hudTabs, #galTabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; padding-bottom: 4px; }
-  .htab { flex: 0 0 auto; background: #333; color: #ccc; font-size: 13px; padding: 8px 12px; }
-  .htab.on { background: #3b7ddd; color: #fff; }
-  .hrow { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #333; font-size: 14px; line-height: 1.4; }
-  .hrow small { display: block; color: #999; font-size: 12px; }
-  .hrow .hb-track { margin: 6px 0 2px; width: 100%; min-width: 120px; }
-  .sk-fill { background: #8b5cf6; }
-  .sk-fill.train { background: #f59e0b; }
-  .skl { font-size: 11px; color: #888; margin: 8px 0 2px; }
-  .skv { font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
-  .skrisk { color: #f0a0a0; }
-  .hrow b { white-space: nowrap; font-weight: 600; }
-  .hnote { color: #999; font-size: 13px; padding: 8px 0; }
-  .hbig { margin: 10px 0; }
-  .hbig .hb-t { font-size: 13px; }
-  .hbig .hb-track { height: 12px; }
-  #enemybar { display: none; padding: 6px 12px 8px; background: #1f1414; border-bottom: 1px solid #3a2222; }
-  .en-t { font-size: 13px; color: #f3d0d0; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; }
-  .en-t small { color: #b99; font-size: 11px; text-align: right; }
-  #enemybar .hb-track { height: 10px; }
+  /* แถบสเตตัสศัตรูตอนต่อสู้ */
+  #enemybar { display: none; padding: 8px 16px; background: #1f0f1c; border-bottom: 1px solid #4a1d3b; }
+  .en-t { font-size: 13px; color: #fecdd3; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+  .en-t small { color: #f43f5e; font-size: 11px; font-weight: 600; }
+  #enemybar .hb-track { height: 8px; background: #3b132c; }
   .en-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-  .dchip { font-size: 11px; color: #f5c9c9; background: #3a1f1f; border: 1px solid #6b2b2b; padding: 2px 8px; border-radius: 10px; line-height: 1.4; }
-  .hcombat { background: #3a1f1f; border: 1px solid #6b2b2b; border-radius: 10px; padding: 8px 10px; margin: 10px 0; font-size: 13px; line-height: 1.5; }
-  .sf { margin-bottom: 10px; }
-  .sf-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .sf-head label { margin: 6px 0 4px; }
-  .sf-in { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; font-family: inherit;
-           border-radius: 8px; border: 0; margin-bottom: 4px; height: auto; resize: vertical; }
-  .sf-hint { display: block; color: #888; font-size: 11px; line-height: 1.4; margin-bottom: 6px; }
-  .sf-mini { background: #333; color: #ddd; font-size: 13px; padding: 4px 8px; flex: 0 0 auto; }
-  .sf-tools { display: flex; gap: 4px; }
-  #setupMsg { font-size: 13px; color: #f0b429; min-height: 18px; margin: 6px 0; white-space: pre-wrap; line-height: 1.5; }
-  .chuse { background: #4a3a66; text-align: center; }
-  .useit { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;
-           background: #2a3f66; color: #fff; text-align: left; padding: 10px 12px; font-size: 14px;
-           line-height: 1.4; margin-bottom: 6px; white-space: normal; }
-  .useit small { color: #bcd; font-size: 12px; display: block; }
-  .useit b { white-space: nowrap; font-weight: 600; }
-  .srow { display: flex; gap: 6px; margin-bottom: 10px; }
-  .srow button { flex: 1; text-align: center; }
-  #toast { display: none; position: fixed; left: 12px; right: 12px; bottom: 78px; background: rgba(30,30,30,.96); border: 1px solid #444; border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.6; z-index: 25; pointer-events: none; }
-  .chbtn.locked { background: #262626; color: #777; border: 1px dashed #444; cursor: not-allowed; }
-  .chbtn.combat-btn { background: #6b2121; }
-  .chbtn.defend-btn { background: #2d4a3e; }
-  .chbtn.rewind-btn { background: #3b3054; text-align: center; }
-  .end-card { background: linear-gradient(145deg, #1f1b3a, #171722); border: 1px solid #6366f1; border-radius: 12px; padding: 14px; margin: 10px 4% 10px 0; line-height: 1.6; }
-  .dead-card { background: linear-gradient(145deg, #3a1818, #1a1212); border: 1px solid #dc2626; border-radius: 12px; padding: 14px; margin: 10px 4% 10px 0; line-height: 1.6; }
-  .prog-wrap { background: #2b2b2b; height: 12px; border-radius: 6px; overflow: hidden; margin: 10px 0; }
-  .prog-fill { background: linear-gradient(90deg, #3b82f6, #8b5cf6); height: 100%; width: 0%; transition: width .4s ease; }
-  .cp-item { display: flex; justify-content: space-between; align-items: center; width: 100%; background: #2c2c38; color: #eee; padding: 10px 12px; margin-bottom: 6px; font-size: 13px; text-align: left; }
-  #bgGenBadge { display: none; font-size: 11px; color: #c4b5fd; background: #262042; border: 1px solid #4f46e5; padding: 2px 8px; border-radius: 10px; margin-left: 6px; white-space: nowrap; }
-  .spd-row { display: flex; gap: 6px; margin-bottom: 8px; }
-  .spd-btn { flex: 1; background: #333; color: #ccc; padding: 8px 4px; font-size: 13px; }
-  .spd-btn.on { background: #3b7ddd; color: #fff; font-weight: 600; }
+  .dchip { font-size: 11px; color: #fda4af; background: #4c1d37; border: 1px solid #881337; padding: 2px 8px; border-radius: 20px; }
+
+  /* ช่องพิมพ์ด้านล่างแชท */
+  #bar { display: flex; gap: 8px; padding: 12px; background: var(--bg-panel); border-top: 1px solid var(--border-color); align-items: center; }
+  textarea {
+    flex: 1; height: 48px; border-radius: 12px; border: 1px solid var(--border-color);
+    padding: 10px 12px; font-size: 15px; font-family: inherit; resize: none;
+    background: var(--bg-input); color: var(--text-primary); outline: none; transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--accent); }
+  #bar button {
+    border: 0; border-radius: 12px; padding: 0 18px; height: 48px;
+    font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  #send { background: var(--accent); color: #fff; }
+  #send:disabled { background: #3b2c5c; color: #6d5b9c; cursor: not-allowed; }
+  #cmdbtn { background: #221f3b; color: var(--text-primary); border: 1px solid var(--border-color); padding: 0 14px !important; }
+
+  /* ปุ่มตัวเลือกเปลี่ยนฉาก */
+  .choices { display: flex; flex-direction: column; gap: 8px; margin: 4px 6% 12px 0; }
+  .chbtn {
+    background: #19172c; color: var(--text-primary); text-align: left;
+    padding: 12px 16px; font-size: 14px; line-height: 1.4; border-radius: 12px;
+    border: 1.5px solid var(--border-color); transition: all 0.2s; cursor: pointer;
+  }
+  .chbtn:hover:not(.locked) { background: #24213f; border-color: var(--cyan); transform: translateX(4px); box-shadow: 0 0 6px var(--cyan-glow); }
+  .chbtn.locked { background: #13121f; color: #555; border-color: #222; cursor: not-allowed; }
+  .chbtn.combat-btn { background: #581c1c; border-color: #991b1b; color: #fee2e2; }
+  .chbtn.combat-btn:hover { background: #7f1d1d; }
+  .chbtn.defend-btn { background: #064e3b; border-color: #065f46; color: #ecfdf5; }
+  .chbtn.defend-btn:hover { background: #047857; }
+  .chbtn.rewind-btn { background: #2e1065; border-color: #4c1d95; color: #f5f3ff; }
+  .chbtn.rewind-btn:hover { background: #4c1d95; }
+  .chbtn.chuse { background: #3b0764; border-color: #581c87; color: #faf5ff; text-align: center; font-weight: 600; }
+
+  /* ป๊อปอัปสไตล์กระจกโปร่งแสง (Glassmorphism Overlay) */
+  .overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+             background: rgba(4, 3, 8, 0.85); align-items: center; justify-content: center; padding: 16px; z-index: 20; backdrop-filter: blur(4px); }
+  .box {
+    background: var(--bg-panel); border-radius: 16px; padding: 20px;
+    max-width: 400px; width: 100%; max-height: 88vh; overflow-y: auto;
+    border: 1.5px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  }
+  .box input:not([type="checkbox"]):not([type="range"]), .box select, .box textarea {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 14px; border-radius: 10px;
+    border: 1px solid var(--border-color); margin-bottom: 10px; background: var(--bg-input); color: #fff; outline: none;
+  }
+  .box select option { background: var(--bg-panel); color: #fff; }
+  .box label { display: block; font-size: 12px; color: var(--text-secondary); margin: 6px 0 4px; font-weight: 600; }
+
+  /* แผงแต่งรูปอนิเมะตัวเรา (Avatar Creator Box) */
+  .ava-preview-box {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    background: #110e1a; border-radius: 12px; padding: 12px; margin-bottom: 12px; border: 1px dashed var(--border-color);
+  }
+  .ava-preview { width: 140px; height: 140px; border-radius: 10px; overflow: hidden; background: #1c1a2e; border: 2px solid var(--cyan); box-shadow: 0 0 10px var(--cyan-glow); }
+  .ava-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .ava-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; margin-bottom: 8px; align-items: center; }
+
+  /* แผงแสดงร้านค้า (Shop HUD) */
+  .shop-container { background: #131c19; border: 1.5px solid #10b981; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .shop-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #14532d; padding-bottom: 6px; margin-bottom: 8px; }
+  .shop-items { display: flex; flex-direction: column; gap: 6px; }
+  .shop-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: #0f2d1e; padding: 8px 10px; border-radius: 8px; font-size: 13px;
+  }
+  .shop-row .item-info { flex: 1; min-width: 0; }
+  .shop-row .item-name { font-weight: 600; color: #ecfdf5; }
+  .shop-row .item-note { font-size: 11px; color: #a7f3d0; margin-top: 1px; }
+  .shop-row .buy-btn { background: #10b981; color: #fff; font-size: 12px; padding: 5px 12px; border-radius: 20px; font-weight: 600; white-space: nowrap; }
+  .shop-row .buy-btn:disabled { background: #1f2937; color: #6b7280; cursor: not-allowed; }
+
+  /* หน้าตาสถานะแบบละเอียด */
+  .htab { flex: 0 0 auto; background: #1b1a2e; color: var(--text-secondary); font-size: 12px; padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 20px; }
+  .htab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .hrow b { color: var(--cyan); }
+  .stat-up-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #221f3b; }
+  .stat-up-btn { background: #059669; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; font-weight: bold; margin-left: 10px; }
+  .stat-up-btn:disabled { background: #374151; color: #9ca3af; cursor: not-allowed; }
+
+  /* สไตล์การ์ดฉากจบและตัวละครตาย */
+  .end-card { background: linear-gradient(135deg, #1e154a, #0c081e); border: 1.5px solid #818cf8; box-shadow: 0 0 15px rgba(129,140,248,0.25); }
+  .dead-card { background: linear-gradient(135deg, #3f1010, #170505); border: 1.5px solid #ef4444; box-shadow: 0 0 15px rgba(239,68,68,0.25); }
 </style>
 </head>
 <body>
   <div id="top">
-    <span style="display:flex;align-items:center;min-width:0;">
-      <span>RPG GM</span>
+    <span style="display:flex;align-items:center;min-width:0;font-weight:700;color:var(--cyan);font-size:15px;gap:6px;">
+      <span>🔮 RPG GM</span>
       <span id="bgGenBadge"></span>
     </span>
     <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
@@ -161,7 +245,9 @@
       <button id="newgame">เริ่มเกมใหม่</button>
     </span>
   </div>
-  <div id="hudbar" title="กดเพื่อดูสถานะทั้งหมด"></div>
+  <div id="hudbar" title="กดเพื่อดูสถานะทั้งหมด">
+    <div id="hudPlayerAva" title="กดเพื่อดูสถิติและโปรไฟล์อนิเมะตัวเรา"><img id="hudPlayerImg" src="" alt=""></div>
+  </div>
   <div id="enemybar"></div>
   <div id="chat"></div>
   <div id="status"></div>
@@ -171,6 +257,86 @@
     <button id="send">ส่ง</button>
   </div>
 
+<!-- ==================== แต่งตัวละครอนิเมะเริ่มต้น (Player Avatar Modal) ==================== -->
+<div id="playerAvaModal" class="overlay">
+  <div class="box" style="max-width:440px;">
+    <div style="font-size:16px;font-weight:700;color:var(--cyan);margin-bottom:8px;text-align:center;">🌸 แต่งตัวละครเอกแนวอนิเมะของคุณ</div>
+    
+    <div class="ava-preview-box">
+      <div class="ava-preview" id="playerAvaSlot">
+        <div class="vis-loading" id="playerAvaLoad" style="display:none;">🎨 กำลังเจนภาพอนิเมะตัวเรา...</div>
+        <img id="playerAvaImg" src="" style="width:100%;height:100%;object-fit:cover;display:none;">
+      </div>
+      <div style="font-size:11px;color:var(--text-secondary);text-align:center;">แต่งเสร็จแล้วกดสร้างเพื่อวาดและล็อกรูปเป็นโปร์ไฟล์ตัวเราครับ</div>
+    </div>
+
+    <div class="ava-row">
+      <label>1) ชื่อตัวละคร</label>
+      <input type="text" id="avName" placeholder="เช่น ภีม, ธาม, รินรดา" value="ตัวเอก">
+    </div>
+    <div class="ava-row">
+      <label>2) เพศ & คาแรคเตอร์</label>
+      <select id="avVibe">
+        <option value="หนุ่มหล่ออนิเมะ Ikemen สุดเท่ ยิ้มบางๆ">Ikemen — ชายหนุ่มหล่อเหลามาดเท่</option>
+        <option value="สาวน้อยน่ารักอนิเมะร่าเริงสดใส แววตาเป็นประกาย">Bishoujo — สาวน้อยสุดน่ารักสดใส</option>
+        <option value="หญิงสาวอนิเมะสวยสะกดสายตา ลุคสง่างามสุขุม">Bishoujo — หญิงสาวสวยสง่างามมาดขรึม</option>
+        <option value="เด็กหนุ่มอนิเมะหน้าหวาน แววตาอ่อนโยน">หนุ่มหน้าหวาน — เด็กหนุ่มหน้าใสละมุน</option>
+        <option value="ตัวละครลึกลับลุคเท่สไตล์อนิเมะ สวมฮู้ดปิดบังบางส่วน">Mysterious — ตัวละครลึกลับภายใต้หมวกฮู้ด</option>
+      </select>
+    </div>
+    <div class="ava-row">
+      <label>3) ทรงผม</label>
+      <select id="avHairStyle">
+        <option value="ผมซอยสั้นระต้นคอ มีหน้าม้าปัดพริ้วไหว">ซอยสั้นระต้นคอ มีหน้าม้า</option>
+        <option value="ผมยาวตรงพริ้วสวยสลวย">ผมยาวสลวยพริ้วไหว</option>
+        <option value="ผมมัดหางม้า มัดสูงดูทะมัดทะแมง">มัดหางม้า (Ponytail)</option>
+        <option value="ผมทรงหนามยุ่งๆ สุดเท่สไตล์อนิเมะยุคใหม่">ทรงผมหนามยุ่งๆ สุดเซอร์</option>
+        <option value="ผมถักเปียคู่สไตล์เรียบร้อยน่ารัก">ผมถักเปียคู่เรียบร้อย</option>
+      </select>
+    </div>
+    <div class="ava-row">
+      <label>4) สีผม</label>
+      <select id="avHairColor">
+        <option value="ดำประกายน้ำเงิน">สีดำประกายน้ำเงินเข้ม</option>
+        <option value="เงินสว่างประกายขาว">สีเงินสว่างประกายขาว</option>
+        <option value="ทองบลอนด์ประกายหรูหรา">สีทองบลอนด์ประกายเงา</option>
+        <option value="แดงชาดดุดัน">สีแดงชาดร้อนแรง</option>
+        <option value="น้ำตาลช็อกโกแลตละมุน">สีน้ำตาลช็อกโกแลตอบอุ่น</option>
+      </select>
+    </div>
+    <div class="ava-row">
+      <label>5) สีดวงตา</label>
+      <select id="avEyeColor">
+        <option value="สีน้ำเงินไพลินเป็นประกายดั่งค่ำคืน">สีน้ำเงินไพลินใสสะกดสายตา</option>
+        <option value="สีแดงทับทิมคมเข้มเรืองแสงเล็กน้อย">สีแดงทับทิมเรืองแสงมีเสน่ห์</option>
+        <option value="สีเหลืองอำพันประกายทอง">สีเหลืองอำพันประกายสว่าง</option>
+        <option value="สีเขียวมรกตใสสว่างมีชีวิตชีวา">สีเขียวมรกตเป็นประกายธรรมชาติ</option>
+        <option value="สีม่วงอเมทิสต์ลึกลับน่าค้นหา">สีม่วงอเมทิสต์ลึกลับ</option>
+      </select>
+    </div>
+    <div class="ava-row">
+      <label>6) เครื่องแต่งกาย</label>
+      <select id="avOutfit">
+        <option value="ชุดเกราะหนังและผ้าคลุมนักผจญภัยแฟนตาซี">ชุดเสื้อเกราะหนังผ้าคลุมเดินทาง</option>
+        <option value="เครื่องแบบสถาบันเวทมนตร์ลายปักรูนสีทอง">ชุดเครื่องแบบโรงเรียนเวทมนตร์</option>
+        <option value="ชุดลำลองเสื้อคลุมสีดำปิดปกคอเสื้อสูง">เสื้อโค้ทตัวยาวสีดำปิดปกคอเสื้อ</option>
+        <option value="เสื้อเกราะเหล็กเบาลายสลักประณีตสว่างไสว">ชุดเกราะอัศวินเหล็กเบาประกายเงา</option>
+      </select>
+    </div>
+    <div class="ava-row">
+      <label>7) จุดเด่นเสริม</label>
+      <input type="text" id="avFeature" placeholder="เช่น รอยแผลเป็นที่แก้มขวา, มีดสั้นคาดเอว" value="รอยยิ้มมั่นใจมีเสน่ห์">
+    </div>
+
+    <div class="srow" style="margin-top:12px;">
+      <button id="avGenBtn" class="chbtn chuse">🎨 ให้ AI วาดรูปตัวเรา</button>
+      <button id="avSkipBtn" class="chbtn" style="background:#333;">ใช้รูปโปรไฟล์ว่าง</button>
+    </div>
+    <button id="avConfirmBtn" class="choice" style="background:var(--accent);font-weight:600;margin-top:6px;text-align:center;" disabled>✅ ยืนยันหน้าตานี้และแต่งตัวเสร็จสิ้น</button>
+  </div>
+</div>
+
+<!-- ==================== หน้าต่างตั้งค่าเสียง/ภาพ BGM และเอฟเฟกต์ (Sound Modal) ==================== -->
 <div id="soundModal" class="overlay">
   <div class="box" style="max-width:440px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -246,13 +412,14 @@
   </div>
 </div>
 
+<!-- ==================== อัลบั้มสมุดภาพและประวัติ NPC (Gallery Modal) ==================== -->
 <div id="galleryModal" class="overlay">
   <div class="box" style="max-width:480px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <span style="font-size:16px;font-weight:600;">🖼️ สมุดภาพตัวละคร & สถานที่ (ล็อกถาวร)</span>
       <button id="galleryClose" style="background:#444;color:#ddd;padding:6px 12px;font-size:13px;">ปิด</button>
     </div>
-    <div style="font-size:12px;color:#aaa;margin-bottom:8px;">รูปทุกใบที่เคยพบถูกบันทึกถาวรลงเซฟและชีตของคุณ ต่อให้ผ่านไปนานแค่ไหนกลับมาเจอก็ยังเป็นหน้าตาเดิมเสมอ!</div>
+    <div style="font-size:12px;color:#aaa;margin-bottom:8px;">รูปภาพถาวรประจำตัวละครและสถานที่ที่พบ พร้อมรายละเอียดบทบาทและความสัมพันธ์ที่อัปเดตตลอดการเดินทาง</div>
     <div id="galTabs">
       <button class="htab on" data-gtab="char">👤 ตัวละครที่พบ</button>
       <button class="htab" data-gtab="loc">🗺️ สถานที่ที่ไปเยือน</button>
@@ -261,11 +428,13 @@
   </div>
 </div>
 
+<!-- ==================== แสดงรูปแบบเต็มหน้าต่าง (Lightbox Modal) ==================== -->
 <div id="lightboxModal" class="overlay" style="z-index:30;">
   <div class="box" style="max-width:500px;text-align:center;">
     <div id="lbTitle" style="font-size:16px;font-weight:600;margin-bottom:8px;"></div>
     <img id="lbImg" src="" alt="" style="width:100%;max-height:62vh;object-fit:contain;border-radius:10px;background:#111;">
-    <div id="lbSub" style="font-size:12px;color:#94a3b8;margin:8px 0;">🔒 รูปนี้ถูกล็อกถาวรประจำตัวละคร/สถานที่นี้แล้ว</div>
+    <div id="lbDesc" style="font-size:13px;color:var(--text-secondary);margin:8px 12px;line-height:1.5;text-align:left;background:#171526;padding:8px 12px;border-radius:8px;"></div>
+    <div id="lbSub" style="font-size:11px;color:#94a3b8;margin:8px 0 4px;">🔒 รูปนี้ล็อกถาวรประจำตัวละคร/สถานที่นี้แล้ว</div>
     <div class="srow" style="margin-top:8px;margin-bottom:0;">
       <button id="lbReroll" class="chbtn" style="background:#3b2654;font-size:13px;">🎨 สั่งวาดรูปนี้ใหม่</button>
       <button id="lbClose" class="chbtn" style="background:#444;font-size:13px;">ปิดหน้าต่าง</button>
@@ -273,9 +442,37 @@
   </div>
 </div>
 
+<!-- ==================== หน้าแสดงแผงสถานะผู้เล่นและการอัปเกรด (Player Status Modal) ==================== -->
+<div id="hudModal" class="overlay">
+  <div class="box" style="max-width:420px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:15px;font-weight:600;">🎮 แผงข้อมูลสถานะตัวละคร</span>
+      <button id="hudClose" style="background:#444;color:#ddd;padding:6px 12px;font-size:13px;">ปิด</button>
+    </div>
+    <div id="hudTabs"></div>
+    <div id="hudBody"></div>
+  </div>
+</div>
+
+<!-- ==================== หน้าแสดงร้านค้าตามฉากเนื้อเรื่องจริง (Shop HUD Overlay) ==================== -->
+<div id="shopModal" class="overlay" style="z-index:22;">
+  <div class="box" style="max-width:440px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span id="shopTitle" style="font-size:16px;font-weight:700;color:#10b981;">🏪 ร้านค้าประจำฉาก</span>
+      <button id="shopClose" style="background:#444;color:#ddd;padding:6px 12px;font-size:13px;">ออกจากร้าน</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">พ่อค้า: <b id="shopKeeper" style="color:#eee;">-</b> | เอาเงิน <b>💰</b> มาแลกซื้ออาวุธ ชุดเกราะ หรือยาฟื้นฟูติดกระเป๋าได้เลย</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#181822;padding:8px 12px;border-radius:8px;margin-bottom:12px;font-size:14px;border:1px solid var(--border-color);">
+      <span>กระเป๋าเงินของคุณ:</span>
+      <b id="shopUserMoney" style="color:var(--gold);font-size:16px;">💰 0</b>
+    </div>
+    <div id="shopBody" class="shop-items"></div>
+  </div>
+</div>
+
 <div id="modal" class="overlay">
   <div class="box">
-    <div style="margin-bottom:12px;font-size:15px;line-height:1.5;">เริ่มเกมใหม่ เลือกโหมดที่ต้องการเล่น<br><span style="font-size:12px;color:#aaa;">(บันทึกเก่าและอัลบั้มภาพเก่าถูกเก็บแยกไว้ในชีต ไม่ถูกลบ)</span></div>
+    <div style="margin-bottom:12px;font-size:15px;line-height:1.5;">เริ่มเกมใหม่ เลือกโหมดที่ต้องการเล่น<br><span style="font-size:12px;color:#aaa;">(บันทึกเก่าถูกเก็บแยกไว้ในชีตอย่างปลอดภัย)</span></div>
     <button class="choice" id="openStoryStart" style="background:linear-gradient(90deg,#4f46e5,#7c3aed);font-weight:600;">⚡ โหมดเนื้อเรื่อง 0 วินาที (เข้าไว + Multi-AI ขนาน)</button>
     <div style="font-size:11px;color:#aaa;margin:-2px 0 10px;">เข้าเล่นบทที่ 1 ทันทีในไม่กี่วินาที ส่วนบทที่ 2–5 ให้ AI หลายตัวช่วยกันปั่นขนานเบื้องหลังจนครบ 5 ฉากจบ!</div>
     <button class="choice" data-preset="magic">🏫 โหมดอิสระ (เดิม): โรงเรียนเวทมนตร์</button>
@@ -304,7 +501,7 @@
     <div id="storyProgArea" style="display:none;">
       <div id="stProgTitle" style="font-size:14px;font-weight:600;color:#c4b5fd;margin-bottom:4px;">กำลังเตรียมสร้างโลก...</div>
       <div class="prog-wrap"><div id="stProgFill" class="prog-fill"></div></div>
-      <div id="stProgSub" style="font-size:12px;color:#aaa;line-height:1.5;white-space:pre-wrap;">สร้างแค่โครงเรื่องใหญ่ + บทที่ 1 เพื่อเข้าเล่นไวที่สุด ส่วนบทที่ 2–5 จะรันขนานเบื้องหลังตอนคุณเริ่มเล่น!</div>
+      <div id="stProgSub" style="font-size:12px;color:#aaa;line-height:1.5;white-space:pre-wrap;">สร้างโครงเรื่อง + บทที่ 1 เพื่อเข้าเล่นไวที่สุด ส่วนบทที่ 2–5 จะรันขนานเบื้องหลังตอนคุณเริ่มเล่น!</div>
       <button id="stRetryBtn" class="choice" style="display:none;margin-top:10px;text-align:center;background:#d97706;">🔄 ลองสร้างขั้นนี้อีกครั้ง</button>
     </div>
   </div>
@@ -316,7 +513,7 @@
       <span style="font-size:15px;">⏪ ย้อนเวลา / โหลดจุดเซฟ</span>
       <button id="rewindClose" style="background:#444;color:#ddd;padding:6px 12px;font-size:13px;">ปิด</button>
     </div>
-    <div style="font-size:12px;color:#aaa;margin-bottom:8px;">เลือกจุดตัดสินใจก่อนหน้า หรือเริ่มเล่นตัวละครเดิมใหม่ตั้งแต่ต้นเรื่อง (ฉากจบและอัลบั้มภาพที่เคยพบแล้วจะไม่หาย)</div>
+    <div style="font-size:12px;color:#aaa;margin-bottom:8px;">เลือกจุดตัดสินใจก่อนหน้า หรือเริ่มเล่นตัวละครเดิมใหม่ตั้งแต่ต้นเรื่อง (ฉากจบและคลังภาพที่เคยสุ่มได้จะไม่หาย)</div>
     <div id="rewindList"></div>
   </div>
 </div>
@@ -346,27 +543,13 @@
   </div>
 </div>
 
-<div id="hudModal" class="overlay">
-  <div class="box" style="max-width:420px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <span style="font-size:15px;">🎮 สถานะ</span>
-      <button id="hudClose" style="background:#444;color:#ddd;padding:6px 12px;font-size:13px;">ปิด</button>
-    </div>
-    <div id="hudTabs"></div>
-    <div id="hudBody"></div>
-  </div>
-</div>
-<div id="toast"></div>
-
 <div id="useModal" class="overlay">
   <div class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <span id="useTitle" style="font-size:15px;"></span>
       <button id="useClose" style="background:#444;color:#ddd;padding:6px 12px;font-size:13px;">ปิด</button>
     </div>
-    <label>เป้าหมาย / วิธีใช้ (ไม่บังคับ เช่น "หมาป่าตัวซ้าย", "กับตัวเอง")</label>
-    <input id="useTarget" placeholder="เว้นว่างได้" autocomplete="off">
-    <div id="useList"></div>
+    <div id="useList" style="display:flex;flex-direction:column;gap:6px;"></div>
   </div>
 </div>
 
@@ -451,7 +634,7 @@
     else btn.textContent = '🔊 เสียง/ภาพ';
   }
 
-  // ---------- 1) Web Audio Context + เสียงเอฟเฟกต์ (SFX) ----------
+  // ---------- 1) สังเคราะห์เสียงเอฟเฟกต์ประกอบเกมด้วย Web Audio API (ไม่ใช้ไฟล์ MP3) ----------
   var audioCtx = null;
   function ensureAudioCtx() {
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -752,13 +935,13 @@
   // =========================================================================
   // 🎨 PERMANENT CHARACTER & LOCATION VISUAL VAULT (IndexedDB + Google Sheet Lock)
   // =========================================================================
-  var visualMem = {};           // key -> { key, kind, name, aliases, prompt, seed, imageData }
+  var visualMem = {};           // key -> { key, kind, name, aliases, prompt, seed, imageData, desc }
   var visualGenInFlight = {};   // key -> Promise
   var idbPromise = null;
   var galTab = 'char';
   var currentLightboxKey = '';
 
-  var THAI_PREFIX_STRIP = /^(อาจารย์|ศาสตราจารย์|ท่านผู้เฒ่า|ผู้เฒ่า|ท่านหญิง|ท่านชาย|ท่านลอร์ด|ท่าน|คุณชาย|คุณหนู|คุณ|พี่|น้อง|ลุง|ป้า|น้า|อา|ตา|ยาย|เฒ่า|กัปตัน|หัวหน้า|รองหัวหน้า|แม่ทัพ|ขุนพล|นายพล|ผู้พัน|ผู้กอง|ผู้หมวด|นายอำเภอ|สารวัตร|นักสืบ|หมอ|แพทย์|ดร\.|เจ้าหญิง|เจ้าชาย|องค์หญิง|องค์ชาย|พระราชา|พระราชินี|ราชา|ราชินี|ลอร์ด|เลดี้|เซอร์|ซิสเตอร์|บาทหลวง|หลวงพ่อ|หลวงพี่|เถ้าแก่|แม่ค้า|พ่อค้า|ช่างตีเหล็ก|ผู้คุม)\s*/i;
+  var THAI_PREFIX_STRIP = /^(อาจารย์|ศาสตราจารย์|ท่านผู้เฒ่า|ผู้เฒ่า|ท่านหญิง|ท่านชาย|ท่านลอร์ด|ท่าน|คุณชาย|คุณหนู|คุณ|พี่|น้อง|ลุง|ป้า|น้า|อา|ตา|ยาย|เฒ่า|กัปตัน|หัวหน้า|รองหัวหน้า|แม่ทัพ|ขุนพล|นายพล|ผู้พัน|ผู้กอง|ผู้หมวด|นายอำเภอ|สารวัตร|นักสืบ|หมอ|แพทย์|ดร\\.|เจ้าหญิง|เจ้าชาย|องค์หญิง|องค์ชาย|พระราชา|พระราชินี|ราชา|ราชินี|ลอร์ด|เลดี้|เซอร์|ซิสเตอร์|บาทหลวง|หลวงพ่อ|หลวงพี่|เถ้าแก่|แม่ค้า|พ่อค้า|ช่างตีเหล็ก|ผู้คุม)\\s*/i;
 
   function openVisualIdb_() {
     if (idbPromise) return idbPromise;
@@ -837,13 +1020,14 @@
   function cleanVisName(s) {
     return String(s || '')
       .replace(/\s*\((?:กลุ่ม|บาดเจ็บ|สาหัส|ล้มแล้ว|ยามค่ำ|กลางคืน|กลางวัน|ตอนเช้า|ตอนเย็น|ดึก)\)\s*$/gi, '')
-      .replace(/^[📍👤⚔️🛡️✨\s]+/, '')
+      .replace(/^[📍👤⚔️🛡️✨🌸\s]+/, '')
       .trim();
   }
 
   function normVisStem(kind, rawName) {
     var s = cleanVisName(rawName).toLowerCase().replace(/["'“”‘’]/g, '').replace(/\s+/g, ' ').trim();
     if (!s) return '';
+    if (s === '__player__') return '__player__';
     if (kind === 'char') {
       var st = s.replace(THAI_PREFIX_STRIP, '').trim();
       if (st.length >= 2) s = st;
@@ -862,6 +1046,7 @@
         aliases: Array.isArray(item.aliases) ? item.aliases : [item.name || ''],
         prompt: item.prompt || '',
         seed: item.seed || 0,
+        desc: item.desc || '',
         imageData: item.imageData || ''
       };
       visualMem[item.key] = cur;
@@ -872,14 +1057,26 @@
       }
       if (item.prompt && (!cur.prompt || overwriteImg)) cur.prompt = item.prompt;
       if (item.seed && (!cur.seed || overwriteImg)) cur.seed = item.seed;
+      if (item.desc && (!cur.desc || overwriteImg)) cur.desc = item.desc;
       if (item.imageData && (!cur.imageData || overwriteImg)) cur.imageData = item.imageData;
     }
-    if (cur.imageData) saveVisualToIdb_(code, cur);
+    if (cur.imageData) {
+      saveVisualToIdb_(code, cur);
+      if (cur.key === 'char:__player__') {
+        var hudAva = document.getElementById('hudPlayerAva');
+        var hudImg = document.getElementById('hudPlayerImg');
+        if (hudAva && hudImg) {
+          hudImg.src = cur.imageData;
+          hudAva.style.display = 'block';
+        }
+      }
+    }
     updateGalleryBtnCount();
     return cur;
   }
 
   function findLocalVisualMatch(kind, rawName) {
+    if (rawName === 'char:__player__' || rawName === '__player__') return visualMem['char:__player__'] || null;
     var stem = normVisStem(kind, rawName);
     if (!stem) return null;
     var exactKey = (kind === 'loc' ? 'loc:' : 'char:') + stem;
@@ -887,6 +1084,7 @@
     var keys = Object.keys(visualMem);
     for (var i = 0; i < keys.length; i++) {
       var r = visualMem[keys[i]];
+      if (r.key === 'char:__player__') continue;
       if (r.kind !== kind) continue;
       var stems = [normVisStem(kind, r.name)].concat((r.aliases || []).map(function (a) { return normVisStem(kind, a); }));
       if (stems.indexOf(stem) >= 0) return r;
@@ -917,7 +1115,6 @@
     });
   }
 
-  // ย่อขนาดไฟล์ภาพด้วย HTML5 Canvas เป็น JPEG คมชัดขนาดกะทัดรัด (<= 36 KB) เพื่อล็อกลงเซลล์ Google Sheet ได้ 100%!
   function compressImageForSheet_(dataUrl, kind) {
     if (!dataUrl || dataUrl.indexOf('data:image/svg+xml') === 0) return Promise.resolve(dataUrl);
     return new Promise(function (resolve) {
@@ -945,10 +1142,9 @@
     });
   }
 
-  // อัปเดตทุกช่องแสดงรูปในหน้าแชทที่รอ key นี้อยู่พร้อมกันทันที
   function refreshDomSlotsForVisualKey_(vkey, imgSrc) {
     if (!vkey || !imgSrc) return;
-    var slots = document.querySelectorAll('[data-vslot="' + vkey.replace(/"/g, '\\"') + '"]');
+    var slots = document.querySelectorAll('[data-vslot=\"' + vkey.replace(/\"/g, '\\\\\"') + '\"]');
     Array.prototype.forEach.call(slots, function (el) {
       el.innerHTML = '';
       var im = document.createElement('img');
@@ -981,6 +1177,7 @@
               name: rec.name,
               prompt: rec.prompt,
               seed: rec.seed,
+              desc: rec.desc || '',
               imageData: compactUrl,
               force: !!forceRegen
             }).catch(function () {});
@@ -1080,7 +1277,7 @@
       if (!rec.imageData && !ctxOpts.historyReplay) ensureVisualGenerated_(rec, false);
     };
 
-    // ขั้นที่ 1: ค้นหาจากคลังความจำในเครื่องทันที (0 วินาที! ถ้าเป็นสถานที่เดิมหรือตัวละครเดิม แสดงรูปเดิมเป๊ะทันที!)
+    // ขั้นที่ 1: ค้นหาจากคลังความจำในเครื่องทันที (0 วินาที!)
     if (locName) {
       var knownLoc = findLocalVisualMatch('loc', locName);
       if (knownLoc && (knownLoc.imageData || !ctxOpts.historyReplay)) showLoc(knownLoc);
@@ -1091,7 +1288,7 @@
     }
     Object.keys(visualMem).forEach(function (k) {
       var r = visualMem[k];
-      if (!r || r.kind !== 'char') return;
+      if (!r || r.kind !== 'char' || r.key === 'char:__player__') return;
       if (ctxOpts.historyReplay && !r.imageData) return;
       var checkNames = [r.name].concat(r.aliases || []);
       for (var i = 0; i < checkNames.length; i++) {
@@ -1134,7 +1331,7 @@
   function updateGalleryBtnCount() {
     var btn = document.getElementById('gallerybtn');
     if (!btn) return;
-    var cnt = Object.keys(visualMem).filter(function (k) { return visualMem[k] && visualMem[k].imageData; }).length;
+    var cnt = Object.keys(visualMem).filter(function (k) { return visualMem[k] && visualMem[k].imageData && k !== 'char:__player__'; }).length;
     btn.textContent = cnt > 0 ? ('🖼️ อัลบั้ม (' + cnt + ')') : '🖼️ อัลบั้ม';
   }
 
@@ -1145,12 +1342,10 @@
     var body = document.getElementById('galBody');
     body.innerHTML = '';
     var list = Object.keys(visualMem).map(function (k) { return visualMem[k]; })
-      .filter(function (r) { return r && r.kind === galTab && r.imageData; });
+      .filter(function (r) { return r && r.kind === galTab && r.imageData && r.key !== 'char:__player__'; });
 
     if (!list.length) {
-      body.appendChild(mk('div', 'hnote', galTab === 'char'
-        ? '(ยังไม่มีรูปตัวละครที่พบ — เมื่อเจอกับตัวละครที่มีชื่อในเรื่อง รูปจะถูกสร้างและล็อกเก็บไว้ที่นี่อัตโนมัติ)'
-        : '(ยังไม่มีรูปสถานที่ — เมื่อเดินทางไปยังสถานที่ต่างๆ รูปจะถูกล็อกเก็บไว้ที่นี่อัตโนมัติ)'));
+      body.appendChild(mk('div', 'hnote', galTab === 'char'\n        ? '(ยังไม่มีรูปตัวละครที่พบ — เมื่อเจอกับตัวละครที่มีชื่อในเรื่อง รูปจะถูกสร้างและล็อกเก็บไว้ที่นี่อัตโนมัติ)'\n        : '(ยังไม่มีรูปสถานที่ — เมื่อเดินทางไปยังสถานที่ต่างๆ รูปจะถูกล็อกเก็บไว้ที่นี่อัตโนมัติ)'));
       return;
     }
 
@@ -1174,7 +1369,9 @@
     currentLightboxKey = vkey;
     document.getElementById('lbTitle').textContent = (rec.kind === 'loc' ? '📍 สถานที่: ' : '👤 ตัวละคร: ') + rec.name;
     document.getElementById('lbImg').src = rec.imageData;
-    document.getElementById('lbSub').textContent = '🔒 รูปนี้ถูกล็อกถาวรประจำ "' + rec.name + '" (เจออีกครั้งเมื่อไหร่ก็ใช้รูปเดิมเสมอ)';
+    document.getElementById('lbDesc').textContent = rec.desc || (rec.kind === 'loc' ? 'สถานที่ลึกลับที่ค้นพบระหว่างเดินทาง' : 'บุคคลที่พานพบในโลกผจญภัย');
+    document.getElementById('lbDesc').style.display = 'block';
+    document.getElementById('lbSub').textContent = '🔒 รูปนี้ล็อกถาวรประจำตัวละคร/สถานที่นี้แล้ว';
     document.getElementById('lbReroll').disabled = false;
     document.getElementById('lbReroll').textContent = '🎨 สั่งวาดรูปนี้ใหม่';
     document.getElementById('lightboxModal').style.display = 'flex';
@@ -1208,7 +1405,7 @@
       if (newUrl) {
         document.getElementById('lbImg').src = newUrl;
         if (document.getElementById('galleryModal').style.display === 'flex') renderGalleryModal();
-        toast(['✅ อัปเดตและล็อกรูปใหม่ของ "' + rec.name + '" เรียบร้อยแล้ว']);
+        toast(['✅ อัปเดตและล็อกรูปใหม่ของ \"' + rec.name + '\" เรียบร้อยแล้ว']);
       } else {
         toast(['⚠️ วาดรูปใหม่ไม่สำเร็จชั่วคราว รูปเดิมยังคงถูกล็อกไว้ปลอดภัยครับ']);
       }
@@ -1219,24 +1416,6 @@
   // =========================================================================
   // 🎙️ HYBRID VOICE ENGINE (Web Speech 0s + Gemini 3.8 Multi-Speaker TTS)
   // =========================================================================
-  function cleanTextForSpeech(raw) {
-    var s = String(raw || '');
-    s = s.replace(/\[[a-z_]+:[^\]]*\]/gi, '');
-    s = s.replace(/^🔢\s*Turn:\s*\d+\s*(?:·\s*)?/gm, '');
-    s = s.replace(/📍\s*/g, 'สถานที่ ');
-    s = s.replace(/🕐\s*/g, 'เวลา ');
-    s = s.replace(/\n\s*[A-E][\)\.]\s+.+(?:\n\s*[A-E][\)\.]\s+.+)+$/m, '');
-    try {
-      s = s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '');
-    } catch (e) {
-      s = s.replace(/[⚔️🛡️🎲💥🔥⚡✅💨💚💧❤️💰🎒📌✨🔓🏆💀⏪🔄🌍🏫📝🔑🔗📋💬📖🖼️]/g, '');
-    }
-    s = s.replace(/[═─━]{2,}/g, ' ');
-    s = s.replace(/\|/g, ' , ');
-    s = s.replace(/[ \t]{2,}/g, ' ');
-    return s.trim();
-  }
-
   var activeVoiceBtn = null;
   var activeHtmlAudio = null;
   var webSpeechQueue = [];
@@ -1287,16 +1466,16 @@
 
   function splitSpeechSegments(cleanText) {
     var segments = [];
-    var lines = String(cleanText || '').split(/\n+/);
+    var lines = String(cleanText || '').split(/\\n+/);
     lines.forEach(function (line) {
       line = line.trim();
       if (!line) return;
-      var parts = line.split(/(["“][^"”]{1,350}["”])/g);
+      var parts = line.split(/([\"“][^\"”]{1,350}[\"”])/g);
       parts.forEach(function (p) {
         p = p.trim();
         if (!p) return;
-        var isQuote = /^["“].*["”]$/.test(p);
-        var txt = p.replace(/^["“]|["”]$/g, '').trim();
+        var isQuote = /^[\"“].*[\"”]$/.test(p);
+        var txt = p.replace(/^[\"“]|[\"”]$/g, '').trim();
         if (!txt) return;
         while (txt.length > 175) {
           var cut = txt.lastIndexOf(' ', 170);
@@ -1381,13 +1560,13 @@
 
   function buildMultiSpeakerParts(cleanText, narStyle) {
     var parts = [];
-    var chunks = String(cleanText || '').split(/(["“][^"”]{2,400}["”])/g);
+    var chunks = String(cleanText || '').split(/([\"“][^\"”]{2,400}[\"”])/g);
     var hasNar = false, hasChar = false;
     chunks.forEach(function (c) {
       c = c.trim();
       if (!c) return;
-      if (/^["“].*["”]$/.test(c)) {
-        var q = c.replace(/^["“]|["”]$/g, '').trim();
+      if (/^[\"“].*[\"”]$/.test(c)) {
+        var q = c.replace(/^[\"|“]|[\"|”]$/g, '').trim();
         if (q.length >= 2) {
           parts.push({
             text: q,
@@ -1408,7 +1587,7 @@
   }
 
   function base64AudioToWavBlob(b64, mimeType) {
-    var bin = atob(String(b64 || '').replace(/\s/g, ''));
+    var bin = atob(String(b64 || '').replace(/\\s/g, ''));
     var len = bin.length;
     var bytes = new Uint8Array(len);
     for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
@@ -1421,7 +1600,7 @@
     }
 
     var sampleRate = 24000;
-    var mRate = String(mimeType || '').match(/rate=(\d+)/i);
+    var mRate = String(mimeType || '').match(/rate=(\\d+)/i);
     if (mRate) sampleRate = Number(mRate[1]) || 24000;
     var header = new ArrayBuffer(44);
     var dv = new DataView(header);
@@ -1443,7 +1622,7 @@
   }
 
   function fetchGeminiTtsModel_(modelName, cleanText, narStyle, gKey) {
-    var is38 = /^gemini-3\.8/i.test(modelName);
+    var is38 = /^gemini-3\\.8/i.test(modelName);
     var narVoice = soundCfg.aiNarrator || 'Kore';
     var chrVoice = soundCfg.aiChar || 'Puck';
     if (chrVoice === narVoice) chrVoice = (narVoice === 'Kore') ? 'Puck' : 'Kore';
@@ -1585,1026 +1764,437 @@
     tryNextModel(0);
   }
 
-  function triggerAutoNarration(rawText, opts) {
-    opts = opts || {};
-    if (opts.silent || soundCfg.autoMode === 'off') return;
-    if (String(rawText || '').indexOf('⚠️') === 0) return;
-
-    if (soundCfg.autoMode === 'hybrid' && opts.preferAi && String(apiKey || '').trim()) {
-      speakAiText(rawText, opts.aiBtn || null, true);
-    } else {
-      speakWebText(rawText, opts.webBtn || null, true);
-    }
-  }
-
-  // ---------- หน้าต่างตั้งค่าเสียง & ภาพ (#soundModal) ----------
-  var soundModal = document.getElementById('soundModal');
-  function populateVoiceDropdown() {
-    var sel = document.getElementById('sndWebVoice');
-    if (!sel) return;
-    sel.innerHTML = '';
-    var th = getThaiVoices();
-    var optAuto = mk('option', '', th.length ? '✨ อัตโนมัติ (เลือกเสียงไทยที่ดีที่สุดในเครื่อง)' : 'ค่าเริ่มต้นของเบราว์เซอร์ (th-TH)');
-    optAuto.value = '';
-    sel.appendChild(optAuto);
-    th.forEach(function (v) {
-      var op = mk('option', '', v.name + ' (' + v.lang + ')');
-      op.value = v.voiceURI;
-      sel.appendChild(op);
-    });
-    sel.value = soundCfg.webVoiceURI || '';
-  }
-  if (window.speechSynthesis) {
-    populateVoiceDropdown();
-    if (window.speechSynthesis.onvoiceschanged !== undefined) {
-      window.speechSynthesis.onvoiceschanged = populateVoiceDropdown;
-    }
-  }
-
-  function syncSoundModalUI() {
-    populateVoiceDropdown();
-    document.getElementById('sndVisChk').checked = soundCfg.visuals !== false;
-    document.getElementById('sndBgmChk').checked = soundCfg.bgm !== false;
-    var volPct = Math.round((Number(soundCfg.bgmVol) || 0.18) * 100);
-    document.getElementById('sndBgmVol').value = String(volPct);
-    document.getElementById('sndBgmVolTxt').textContent = volPct + '%';
-    document.getElementById('sndAutoMode').value = soundCfg.autoMode || 'hybrid';
-    document.getElementById('sndAiNarrator').value = soundCfg.aiNarrator || 'Kore';
-    document.getElementById('sndAiChar').value = soundCfg.aiChar || 'Puck';
-    document.getElementById('sndSfxChk').checked = !!soundCfg.sfx;
-    Array.prototype.forEach.call(document.querySelectorAll('#sndRateRow .spd-btn'), function (b) {
-      b.classList.toggle('on', Math.abs(Number(b.getAttribute('data-rate')) - (soundCfg.rate || 1)) < 0.03);
-    });
-  }
-
-  document.getElementById('soundbtn').addEventListener('click', function () {
-    syncSoundModalUI();
-    soundModal.style.display = 'flex';
-  });
-  document.getElementById('soundClose').addEventListener('click', function () {
-    soundModal.style.display = 'none';
-    syncGameBgmMood();
-  });
-  document.getElementById('sndVisChk').addEventListener('change', function (e) {
-    soundCfg.visuals = e.target.checked;
-    saveSoundCfg();
-  });
-  document.getElementById('sndBgmChk').addEventListener('change', function (e) {
-    soundCfg.bgm = e.target.checked;
-    saveSoundCfg();
-    if (soundCfg.bgm) syncGameBgmMood();
-    else setBgmMood('off');
-  });
-  document.getElementById('sndBgmVol').addEventListener('input', function (e) {
-    var pct = Number(e.target.value) || 18;
-    soundCfg.bgmVol = pct / 100;
-    document.getElementById('sndBgmVolTxt').textContent = pct + '%';
-    saveSoundCfg();
-    refreshBgmVolume_();
-  });
-  document.getElementById('sndTestExploreBgm').addEventListener('click', function () {
-    soundCfg.bgm = true;
-    document.getElementById('sndBgmChk').checked = true;
-    saveSoundCfg();
-    startBgmLoop_('explore');
-  });
-  document.getElementById('sndTestBossBgm').addEventListener('click', function () {
-    soundCfg.bgm = true;
-    document.getElementById('sndBgmChk').checked = true;
-    saveSoundCfg();
-    startBgmLoop_('boss');
-  });
-  document.getElementById('sndAutoMode').addEventListener('change', function (e) {
-    soundCfg.autoMode = e.target.value;
-    if (soundCfg.autoMode === 'off') stopAllSpeech();
-    saveSoundCfg();
-  });
-  document.getElementById('sndWebVoice').addEventListener('change', function (e) {
-    soundCfg.webVoiceURI = e.target.value;
-    saveSoundCfg();
-  });
-  document.getElementById('sndAiNarrator').addEventListener('change', function (e) {
-    soundCfg.aiNarrator = e.target.value;
-    saveSoundCfg();
-  });
-  document.getElementById('sndAiChar').addEventListener('change', function (e) {
-    soundCfg.aiChar = e.target.value;
-    saveSoundCfg();
-  });
-  document.getElementById('sndSfxChk').addEventListener('change', function (e) {
-    soundCfg.sfx = e.target.checked;
-    saveSoundCfg();
-    if (soundCfg.sfx) playSfx('heal');
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('#sndRateRow .spd-btn'), function (b) {
-    b.addEventListener('click', function () {
-      soundCfg.rate = Number(b.getAttribute('data-rate')) || 1.0;
-      saveSoundCfg();
-      syncSoundModalUI();
-    });
-  });
-  document.getElementById('sndTestWeb').addEventListener('click', function () {
-    speakWebText('สายลมยามค่ำคืนพัดผ่านหอคอยโบราณ "เจ้าพร้อมจะก้าวเข้าสู่การผจญภัยครั้งนี้หรือยัง" เสียงปริศนาดังขึ้นจากเงามืด', this, false);
-  });
-  document.getElementById('sndTestAi').addEventListener('click', function () {
-    speakAiText('สายลมยามค่ำคืนพัดผ่านหอคอยโบราณ "เจ้าพร้อมจะก้าวเข้าสู่การผจญภัยครั้งนี้หรือยัง" เสียงปริศนาดังขึ้นจากเงามืด', this, false);
-  });
-  document.getElementById('sndStopAll').addEventListener('click', stopAllSpeech);
-  updateSoundBtnLabel();
-
-
-  // ---------- ฟังก์ชันแสดงกล่องข้อความแชท พร้อมปุ่มเสียง & รูปประกอบถาวร ----------
-  function add(role, text, opts) {
-    opts = opts || {};
-    Array.prototype.forEach.call(document.querySelectorAll('.choices'), function (e) { e.remove(); });
-    var d = document.createElement('div');
-    d.className = 'msg ' + role;
-    var txtSpan = document.createElement('div');
-    txtSpan.textContent = text;
-    d.appendChild(txtSpan);
-
-    var isSpeakableModel = (role === 'model' && String(text).indexOf('⚠️') !== 0 && String(text).trim().length > 6);
-    var webBtn = null, aiBtn = null;
-
-    if (isSpeakableModel) {
-      lastModelText = text;
-      var foot = document.createElement('div');
-      foot.className = 'msg-foot';
-
-      webBtn = document.createElement('button');
-      webBtn.className = 'vbtn';
-      webBtn.textContent = '🔊 ฟัง';
-      webBtn.setAttribute('data-orig-label', '🔊 ฟัง');
-      webBtn.title = 'อ่านออกเสียงทันที 0 วินาที (ฟรีไม่จำกัด)';
-      webBtn.addEventListener('click', function () { speakWebText(text, webBtn, false); });
-
-      aiBtn = document.createElement('button');
-      aiBtn.className = 'vbtn ai-btn';
-      aiBtn.textContent = '🎙️ พากย์ AI';
-      aiBtn.setAttribute('data-orig-label', '🎙️ พากย์ AI');
-      aiBtn.title = 'พากย์เสียง AI สมจริงและแยกเสียงพูดตัวละคร (ใช้คีย์ Gemini)';
-      aiBtn.addEventListener('click', function () { speakAiText(text, aiBtn, false); });
-
-      foot.appendChild(webBtn);
-      foot.appendChild(aiBtn);
-      d.appendChild(foot);
-    }
-
-    chat.appendChild(d);
-
-    if (isSpeakableModel && opts.visualScene) {
-      attachSceneVisualsToBubble_(d, text, opts.visualCtx || {});
-    }
-
-    chat.scrollTop = chat.scrollHeight;
-
-    if (isSpeakableModel) {
-      triggerAutoNarration(text, { silent: !!opts.silent, preferAi: !!opts.preferAi, webBtn: webBtn, aiBtn: aiBtn });
-    }
-  }
-
-  var curChoices = { list: [], panel: false };
-  var lastModelText = '';
-
-  function textChoices(text) {
-    var opts = [];
-    String(text || '').split('\n').forEach(function (line) {
-      var m = line.match(/^\s*([A-E])[\)\.]\s+(.+)$/);
-      if (m) opts.push({ label: m[1] + ') ' + m[2].trim(), send: 'เลือกข้อ ' + m[1] + ': ' + m[2].trim() });
-    });
-    return opts.length >= 2 ? opts : [];
-  }
-
-  function setBusy(busy, label) {
-    sendBtn.disabled = busy;
-    statusEl.textContent = busy ? (label || 'กำลังคิด...') : '';
-  }
-
-  function api(action, payload) {
-    if (API_URL.indexOf('https://script.google.com/') !== 0) {
-      return Promise.reject(new Error('ยังไม่ได้ตั้งค่า API_URL ในไฟล์ index.html'));
-    }
-    var body = Object.assign({ action: action }, payload || {});
-    return fetch(API_URL, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' })
-      .then(function (r) { return r.json(); })
-      .catch(function (e) {
-        throw new Error('เชื่อมต่อเซิร์ฟเวอร์เกมไม่ได้ (' + e.message + ')');
-      });
-  }
-
-  var CODE_RE = /^[A-Za-z0-9\-]{6,40}$/;
-  var code = '';
-  var apiKey = '';
-  var groqKey = '';
-  try { code = localStorage.getItem('rpg_code') || ''; } catch (e) {}
-  try { apiKey = localStorage.getItem('rpg_key') || ''; } catch (e) {}
-  try { groqKey = localStorage.getItem('rpg_groq_key') || ''; } catch (e) {}
-  var fromLink = '';
-  try { fromLink = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) {}
-  if (CODE_RE.test(fromLink)) code = fromLink;
-
-  function combinedKey() {
-    var g = String(apiKey || '').trim();
-    var q = String(groqKey || '').trim();
-    return q ? (g + '||GROQ:' + q) : g;
-  }
-  function hasAnyKey() {
-    return !!(String(apiKey || '').trim() || String(groqKey || '').trim());
-  }
-
-  var memBusy = false;
-  var queuedText = '';
-
-  function syncMemory(done) {
-    memBusy = true;
-    if (!sendBtn.disabled) statusEl.textContent = '💾 กำลังบันทึกความจำ... (พิมพ์ต่อได้ ระบบจะส่งให้เมื่อเสร็จ)';
-    api('memory', { code: code, key: combinedKey() })
-      .then(function (res) {
-        if (res && res.more) { syncMemory(done); return; }
-        var warn = '';
-        if (res && !res.ok && !res.busy) {
-          warn = '⚠️ บันทึกความจำไม่สำเร็จ (จะลองใหม่รอบถัดไป): ' + res.error;
-        }
-        memBusy = false;
-        done(warn);
-      })
-      .catch(function (err) { memBusy = false; done('⚠️ บันทึกความจำไม่สำเร็จ: ' + err.message); });
-  }
-
-  function finishSync(warn) {
-    setBusy(false);
-    statusEl.textContent = warn || '';
-    if (queuedText) {
-      var q = queuedText;
-      queuedText = '';
-      sendText(q);
-    }
-  }
-
-  var gameMode = 'sandbox';   // 'sandbox' | 'story'
-
-  function boot(c) {
-    stopAllSpeech();
-    setBusy(true, 'กำลังโหลด...');
-    api('start', { code: c })
-      .then(function (res) {
-        if (!res.ok) { askCode('⚠️ ' + res.error); return; }
-        code = res.code;
-        try { localStorage.setItem('rpg_code', code); } catch (e) {}
-        try { history.replaceState(null, '', '#' + code); } catch (e) {}
-
-        // โหลดคลังภาพที่ล็อกไว้ทั้งหมดของผู้เล่นคนนี้ขึ้นมาก่อนแสดงฉาก!
-        return syncVisualVaultFromServer().then(function () {
-          if (res.mode === 'story') {
-            enterStoryMode(res.storyBook, res.storySave, true);
-            setBusy(false);
-            return;
-          }
-
-          exitStoryModeUI();
-          setHud(res.hud || null);
-          chat.innerHTML = '';
-          var hist = res.history || [];
-          hist.forEach(function (r, idx) {
-            var isLastModel = (r.role === 'model' && idx === hist.length - 1);
-            add(r.role, r.text, {
-              silent: true,
-              visualScene: isLastModel,
-              visualCtx: { historyReplay: false }
-            });
-          });
-          curChoices = { list: res.choices || [], panel: !!res.panel };
-          renderChoices();
-          applyStage(res.stage, true);
-          syncGameBgmMood();
-          setBusy(false);
-          syncMemory(finishSync);
-        });
-      })
-      .catch(function (err) { setBusy(false); add('model', '⚠️ ' + err.message); });
-  }
-
-  var codeModal = document.getElementById('codeModal');
-  function askCode(msg) {
-    setBusy(false);
-    document.getElementById('codeMsg').textContent = msg ||
-      ('รหัสผู้เล่นตอนนี้: ' + code + '\nจดรหัสนี้ไว้ หรือกดปุ่ม 🔗 ลิงก์เซฟ เก็บเป็นบุ๊กมาร์ก เพื่อเล่นต่อบนเครื่องอื่น');
-    document.getElementById('codeInput').value = '';
-    document.getElementById('keyInput').value = apiKey;
-    document.getElementById('groqKeyInput').value = groqKey;
-    codeModal.style.display = 'flex';
-  }
-
-  function saveKey() {
-    var k = document.getElementById('keyInput').value.trim();
-    var qk = document.getElementById('groqKeyInput').value.trim();
-    if (/^gsk_/i.test(k) && !qk) { qk = k; k = ''; }
-    if (!k && !qk) {
-      document.getElementById('codeMsg').textContent = '⚠️ กรุณาใส่คีย์อย่างน้อย 1 ค่าย (Gemini หรือ Groq)';
-      return false;
-    }
-    apiKey = k;
-    groqKey = qk;
-    try { localStorage.setItem('rpg_key', apiKey); } catch (e) {}
-    try { localStorage.setItem('rpg_groq_key', groqKey); } catch (e) {}
-    return true;
-  }
-
-  document.getElementById('entercode').addEventListener('click', function () { askCode(); });
-  document.getElementById('copylink').addEventListener('click', function () {
-    if (!code) { statusEl.textContent = 'ยังไม่มีรหัสผู้เล่น'; return; }
-    var link = location.href.split('#')[0] + '#' + code;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(link).then(function () {
-        statusEl.textContent = '✅ คัดลอกลิงก์เซฟแล้ว เก็บเป็นบุ๊กมาร์กไว้ได้ (ใครมีลิงก์นี้ก็เล่นเซฟนี้ได้)';
-      }, function () { window.prompt('คัดลอกลิงก์นี้:', link); });
-    } else {
-      window.prompt('คัดลอกลิงก์นี้:', link);
-    }
-  });
-  document.getElementById('codeGo').addEventListener('click', function () {
-    if (!saveKey()) return;
-    var c = document.getElementById('codeInput').value.trim() || code;
-    if (!c) { document.getElementById('codeMsg').textContent = '⚠️ ใส่รหัสผู้เล่น หรือกดสร้างผู้เล่นใหม่'; return; }
-    codeModal.style.display = 'none';
-    boot(c);
-  });
-  document.getElementById('codeNew').addEventListener('click', function () {
-    if (!saveKey()) return;
-    codeModal.style.display = 'none';
-    boot('');
-  });
-
-  if (code && hasAnyKey()) boot(code);
-  else if (code) askCode('พบรหัสผู้เล่นของคุณแล้ว (' + code + ')\nใส่ API key ของคุณ แล้วกด "เข้าด้วยรหัสนี้" เพื่อเล่นต่อ');
-  else askCode('ยินดีต้อนรับ ใส่ API key ของคุณ (Gemini และ/หรือ Groq) แล้วกดสร้างผู้เล่นใหม่ได้เลย');
-
-  function sendText(text) {
-    stopAllSpeech();
-    playSfx('click');
-    if (gameMode === 'story') { handleStoryFreeText(text); return; }
-    text = String(text || '').trim();
-    if (!text || sendBtn.disabled) return;
-    if (memBusy) {
-      if (queuedText) return;
-      queuedText = text;
-      statusEl.textContent = '⏳ รอบันทึกความจำให้เสร็จ แล้วจะส่งให้อัตโนมัติ: ' + text.slice(0, 40);
-      return;
-    }
-    var isSlashCmd = /^\s*\//.test(text);
-    add('user', text);
-    setBusy(true, 'กำลังคิด...');
-    api('turn', { code: code, text: text, key: combinedKey() })
-      .then(function (res) {
-        if (res.ok) {
-          curChoices = { list: res.choices || [], panel: !!res.panel };
-          if (res.hud !== undefined) setHud(res.hud, res.hudEvents);
-          add('model', res.text, { visualScene: !isSlashCmd });
-          syncGameBgmMood();
-          renderChoices();
-          showSkillPopups(res.skillEvents);
-          if (res.memPending) syncMemory(finishSync);
-          else setBusy(false);
-        } else {
-          add('model', '⚠️ ' + res.error);
-          renderChoices();
-          setBusy(false);
-        }
-      })
-      .catch(function (err) {
-        setBusy(false);
-        add('model', '⚠️ ' + err.message + '\n(ข้อความนี้ยังไม่ถูกบันทึก ลองส่งใหม่ได้)');
-        renderChoices();
-      });
-  }
-
-  function send() {
-    var t = input.value;
-    if (!t.trim() || sendBtn.disabled) return;
-    input.value = '';
-    sendText(t);
-  }
-  sendBtn.addEventListener('click', send);
-
-  // ---------- แผง HUD ----------
-  var hud = null;
-  var hudTab = 'overview';
-  var META_LABELS = { location: '📍 สถานที่', date: '📅 วันที่', time: '🕐 เวลา', weather: '🌤️ อากาศ', goal: '🎯 เป้าหมาย' };
-  var BAR_COLORS = { hp: '#e5484d', mp: '#3b82f6', stamina: '#22c55e', sp: '#22c55e' };
-  var BAR_PALETTE = ['#e5484d', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#14b8a6', '#ec4899', '#94a3b8'];
-
-  function mk(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text != null) e.textContent = text;
-    return e;
-  }
-  function barColor(b, i) { return BAR_COLORS[b.key] || BAR_PALETTE[i % BAR_PALETTE.length]; }
-  function barPct(b) { return Math.max(0, Math.min(100, b.max ? (b.cur / b.max) * 100 : 0)); }
-  function findBar(h, key) { return h && h.bars.filter(function (x) { return x.key === key; })[0]; }
-
-  function setHud(newHud, events) {
-    var old = hud;
-    hud = newHud || null;
-    renderHudBar(old);
-    renderEnemyBar(old);
-    if (document.getElementById('hudModal').style.display === 'flex') renderHudPanel();
-    if (events && events.length) toast(events);
-  }
-
-  function enemyPct(c) { return Math.max(0, Math.min(100, c && c.hp != null ? c.hp : 100)); }
-  function enemyColor(p) { return p > 60 ? '#22c55e' : (p > 30 ? '#f59e0b' : '#e5484d'); }
-
-  function renderEnemyBar(old) {
-    var el = document.getElementById('enemybar');
-    el.innerHTML = '';
-    var c = hud && hud.combat;
-    if (!c) { el.style.display = 'none'; return; }
-    el.style.display = 'block';
-    var p = enemyPct(c);
-    var pp = (old && old.combat && old.combat.enemy === c.enemy) ? enemyPct(old.combat) : p;
-    var head = mk('div', 'en-t');
-    head.appendChild(mk('span', '', '⚔️ ' + (c.enemy || 'ศัตรู') + (c.group ? ' (กลุ่ม)' : '') + (p <= 0 ? ' — ล้มแล้ว' : '')));
-    var sub = [c.range, c.note].filter(Boolean).join(' · ');
-    if (sub) head.appendChild(mk('small', '', sub));
-    el.appendChild(head);
-    var track = mk('div', 'hb-track');
-    var fill = mk('div', 'hb-fill');
-    fill.style.background = enemyColor(p);
-    fill.style.width = pp + '%';
-    track.appendChild(fill);
-    el.appendChild(track);
-    if (pp !== p) requestAnimationFrame(function () { fill.style.width = p + '%'; });
-    if (c.debuffs && c.debuffs.length) {
-      var chips = mk('div', 'en-chips');
-      c.debuffs.forEach(function (d) {
-        chips.appendChild(mk('span', 'dchip', (d.part ? d.part + ': ' : '') + (d.text || '')));
-      });
-      el.appendChild(chips);
-    }
-  }
-
-  function renderHudBar(old) {
-    var bar = document.getElementById('hudbar');
-    bar.innerHTML = '';
-    if (!hud) { bar.style.display = 'none'; return; }
-    bar.style.display = 'flex';
-    hud.bars.forEach(function (b, i) {
-      var prev = findBar(old, b.key);
-      var box = mk('div', 'hb');
-      box.appendChild(mk('div', 'hb-t', (b.icon ? b.icon + ' ' : '') + b.label + ' ' + b.cur + '/' + b.max));
-      var track = mk('div', 'hb-track');
-      var fill = mk('div', 'hb-fill');
-      fill.style.background = barColor(b, i);
-      fill.style.width = (prev ? barPct(prev) : barPct(b)) + '%';
-      track.appendChild(fill);
-      box.appendChild(track);
-      bar.appendChild(box);
-      if (prev && prev.cur !== b.cur) {
-        box.classList.add(b.cur < prev.cur ? 'down' : 'up');
-        requestAnimationFrame(function () { fill.style.width = barPct(b) + '%'; });
-      }
-    });
-    hud.counters.forEach(function (c) { bar.appendChild(mk('div', 'hc', (c.icon ? c.icon + ' ' : '') + c.value)); });
-    bar.appendChild(mk('div', 'hc', 'T' + hud.turn));
-    bar.appendChild(mk('div', 'hmenu', '☰'));
-  }
-
-  function renderHudPanel() {
-    var tabs = document.getElementById('hudTabs');
-    var body = document.getElementById('hudBody');
-    tabs.innerHTML = '';
-    body.innerHTML = '';
-    if (!hud) {
-      body.appendChild(mk('div', 'hnote', 'ยังไม่มีข้อมูลสถานะ (เริ่มเกมและยืนยันตัวละครก่อน)'));
-      return;
-    }
-    var list = [{ key: 'overview', label: '🎮 ภาพรวม' }].concat(
-      hud.sections.map(function (s) { return { key: s.key, label: s.label }; }));
-    if (!list.some(function (t) { return t.key === hudTab; })) hudTab = 'overview';
-    list.forEach(function (t) {
-      var b = mk('button', 'htab' + (t.key === hudTab ? ' on' : ''), t.label);
-      b.addEventListener('click', function () { hudTab = t.key; renderHudPanel(); });
-      tabs.appendChild(b);
-    });
-    if (hudTab === 'overview') renderOverview(body);
-    else renderSection(body, hud.sections.filter(function (s) { return s.key === hudTab; })[0]);
-  }
-
-  function row(left, right, note) {
-    var r = mk('div', 'hrow');
-    var l = mk('div', '', left);
-    if (note) l.appendChild(mk('small', '', note));
-    r.appendChild(l);
-    if (right != null && right !== '') r.appendChild(mk('b', '', right));
-    return r;
-  }
-
-  function renderOverview(body) {
-    Object.keys(hud.meta).forEach(function (k) {
-      body.appendChild(row(META_LABELS[k] || k, hud.meta[k]));
-    });
-    hud.bars.forEach(function (b, i) {
-      var box = mk('div', 'hb hbig');
-      box.appendChild(mk('div', 'hb-t', (b.icon ? b.icon + ' ' : '') + b.label + '  ' + b.cur + ' / ' + b.max));
-      var track = mk('div', 'hb-track');
-      var fill = mk('div', 'hb-fill');
-      fill.style.background = barColor(b, i);
-      fill.style.width = barPct(b) + '%';
-      track.appendChild(fill);
-      box.appendChild(track);
-      body.appendChild(box);
-    });
-    hud.counters.forEach(function (c) {
-      body.appendChild(row((c.icon ? c.icon + ' ' : '') + c.label, String(c.value)));
-    });
-    if (hud.combat) {
-      var cb = mk('div', 'hcombat');
-      var dbs = (hud.combat.debuffs || []).map(function (d) { return (d.part ? d.part + ': ' : '') + (d.text || ''); });
-      cb.textContent = '⚔️ การต่อสู้: ' + [hud.combat.enemy, hud.combat.range, hud.combat.note].filter(Boolean).join(' | ') +
-        (dbs.length ? '\nบาดแผล/ผลที่ศัตรูได้รับ: ' + dbs.join(' ; ') : '');
-      cb.style.whiteSpace = 'pre-wrap';
-      body.appendChild(cb);
-    }
-    body.appendChild(mk('div', 'hnote', 'Turn ที่เล่นแล้ว: ' + hud.turn));
-  }
-
-  function skillLines(r) {
-    var L = [];
-    if (r.kind) L.push(r.kind);
-    L.push(r.status === 'training' ? 'ฝึกแล้ว ' + r.progress + '% (ยังไม่ปลดล็อก)' : 'ความคืบหน้าเลเวลถัดไป ' + r.progress + '%');
-    if (r.cost) L.push('ต้นทุน: ' + r.cost);
-    if (r.limit) L.push('ข้อจำกัด: ' + r.limit);
-    if (r.note) L.push(r.note);
-    return L;
-  }
-
-  function skillRow(r) {
-    var wrap = mk('div', 'hrow');
-    var left = mk('div', '', r.name);
-    left.style.flex = '1';
-    skillLines(r).forEach(function (t) { left.appendChild(mk('small', '', t)); });
-    if (r.risk) left.appendChild(mk('small', 'skrisk', '⚠️ ความเสี่ยง: ' + r.risk));
-    var track = mk('div', 'hb-track');
-    var fill = mk('div', 'hb-fill sk-fill' + (r.status === 'training' ? ' train' : ''));
-    fill.style.width = Math.max(0, Math.min(100, r.progress || 0)) + '%';
-    track.appendChild(fill);
-    left.appendChild(track);
-    wrap.appendChild(left);
-    wrap.appendChild(mk('b', '', r.status === 'training' ? '🔸 กำลังฝึก' : 'Lv' + r.level));
-    return wrap;
-  }
-
-  function renderSection(body, sec) {
-    if (!sec) return;
-    if (!sec.items.length) { body.appendChild(mk('div', 'hnote', '(ว่าง)')); return; }
-    sec.items.forEach(function (r) {
-      if (sec.type === 'skills') body.appendChild(skillRow(r));
-      else if (sec.type === 'fields') body.appendChild(row(r.k, r.v));
-      else if (sec.type === 'items') body.appendChild(row(r.name, '×' + r.qty, r.note));
-      else body.appendChild(row(r.name, '', r.note));
-    });
-  }
-
-  var toastTimer = null;
-  function toast(lines) {
-    var t = document.getElementById('toast');
-    t.innerHTML = '';
-    lines.forEach(function (l) { t.appendChild(mk('div', '', l)); });
-    t.style.display = 'block';
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.style.display = 'none'; }, 4500);
-  }
-
-  document.getElementById('hudbar').addEventListener('click', function () {
-    renderHudPanel();
-    document.getElementById('hudModal').style.display = 'flex';
-  });
-  document.getElementById('hudClose').addEventListener('click', function () {
-    document.getElementById('hudModal').style.display = 'none';
-  });
-
-  var CMDS = [
-    ['/status', 'สถานะ'], ['/character', 'ตัวละคร'], ['/inventory', 'ของ'], ['/skills', 'สกิล'],
-    ['/spells', 'เวท'], ['/relations', 'ความสัมพันธ์'], ['/quests', 'เควสต์'], ['/goal', 'เป้าหมาย'],
-    ['/power', 'พลัง'], ['/money', 'เงิน'], ['/recap', 'สรุปเรื่อง'], ['/world', 'โลก'],
-    ['/rules', 'กฎ'], ['/help', 'ช่วยเหลือ'], ['/save', 'เซฟ'], ['/load', 'โหลด'], ['/ooc', 'คุยนอกเกม']
-  ];
-  var cmdModal = document.getElementById('cmdModal');
-  var cmdGrid = document.getElementById('cmdGrid');
-  CMDS.forEach(function (c) {
-    var b = document.createElement('button');
-    b.textContent = c[0] + ' ' + c[1];
-    b.addEventListener('click', function () {
-      cmdModal.style.display = 'none';
-      if (c[0] === '/ooc') { input.value = '/ooc '; input.focus(); }
-      else sendText(c[0]);
-    });
-    cmdGrid.appendChild(b);
-  });
-  document.getElementById('cmdbtn').addEventListener('click', function () { cmdModal.style.display = 'flex'; });
-  document.getElementById('cmdClose').addEventListener('click', function () { cmdModal.style.display = 'none'; });
-
-  var modal = document.getElementById('modal');
-  document.getElementById('newgame').addEventListener('click', function () { modal.style.display = 'flex'; });
-  document.getElementById('cancel').addEventListener('click', function () { modal.style.display = 'none'; });
-
-  Array.prototype.forEach.call(document.querySelectorAll('.choice[data-preset]'), function (btn) {
-    btn.addEventListener('click', function () {
-      stopAllSpeech();
-      setBgmMood('off');
-      modal.style.display = 'none';
-      var preset = btn.getAttribute('data-preset');
-      setBusy(true, 'กำลังสร้างเกมใหม่...');
-      api('newgame', { code: code, preset: preset })
-        .then(function (res) {
-          if (!res.ok) { add('model', '⚠️ ' + res.error); setBusy(false); return; }
-          clearVisualsForPlayerInIdb_(code);
-          chat.innerHTML = '';
-          exitStoryModeUI();
-          setHud(null);
-          setup.fields = [];
-          curChoices = { list: [], panel: false };
-          lastModelText = '';
-          add('model', preset === 'magic'
-            ? 'เริ่มเกมใหม่ (โลกโรงเรียนเวทมนตร์) กรอกฟอร์มสร้างตัวละครได้เลย (ถ้าฟอร์มปิดไป กดปุ่ม 📝 ฟอร์มด้านบน)'
-            : 'เริ่มเกมใหม่ ออกแบบโลกในฟอร์มที่เปิดขึ้น (ถ้าฟอร์มปิดไป กดปุ่ม 📝 ฟอร์มด้านบน)', { silent: true });
-          setBusy(false);
-          applyStage(res.stage, true);
-        })
-        .catch(function (err) { add('model', '⚠️ ' + err.message); setBusy(false); });
-    });
-  });
-
-  // ---------- ฟอร์มออกแบบโลก & สร้างตัวละคร (โหมดอิสระเดิม) ----------
-  var setup = { kind: null, fields: [], stage: 'playing', busy: false };
-  var setupModal = document.getElementById('setupModal');
-
-  var SETUP_TEXT = {
-    world: {
-      title: '🌍 ออกแบบโลก',
-      intro: 'พิมพ์แนวโลกที่อยากเล่น แล้วกด ✨ ให้ AI ร่าง (หรือ 🎲 สุ่มทั้งหมด) แก้ได้ทุกช่อง ' +
-             'ช่อง 10 คือช่องที่จะโผล่ในฟอร์มสร้างตัวละครขั้นต่อไป เมื่อกดยืนยันโลกจะถูกล็อก',
-      conceptLabel: 'แนวโลก / ธีม / บรรยากาศ (หรือคำสั่งแก้ เช่น "เพิ่มระบบเงิน")',
-      conceptHint: 'เช่น โลกหลังวันสิ้นโลกที่ซอมบี้ครองเมือง เน้นเอาตัวรอด',
-      ok: '✅ ยืนยันโลก'
-    },
-    char: {
-      title: '🎮 สร้างตัวละคร',
-      intro: 'AI ร่างตัวละครให้แล้ว แก้ได้ทุกช่อง 🎲 ข้างช่อง = ให้ AI ร่างช่องนั้นใหม่ ' +
-             'ช่องที่พิมพ์ "สุ่ม" GM จะสร้างให้และเก็บความลับไว้ ช่องที่มี * ต้องกรอก',
-      conceptLabel: 'แนวตัวละครคร่าว ๆ หรือคำสั่งแก้ (กด ✨ ร่างใหม่ตามนี้)',
-      conceptHint: 'เช่น นักเวทสาวขี้อาย แต่ฝีมือดี / เปลี่ยนจุดอ่อนให้ดูน่าสนใจกว่านี้',
-      ok: '✅ ยืนยันตัวละครและเริ่มเกม'
-    }
+  // ---------- แผงระบบสวมใส่ อัปสเตตัส และข้อมูล RPG ในหน้าจอสถานะ ----------
+  var rpgState = {
+    level: 1, exp: 0, maxExp: 100, sp: 2,
+    equip: { weapon: null, armor: null, acc: null },
+    appearance: null
   };
 
-  function setupMsg(t) { document.getElementById('setupMsg').textContent = t || ''; }
+  function updateHudRpgClient_(syncServer) {
+    // ปลดปุ่มอัปเกรดสถานะเมื่อมีแต้ม SP คงเหลือ
+    var spBtnDis = rpgState.sp <= 0 ? 'disabled' : '';
+    var hpBar = findBar(hud, 'hp');
+    var mpBar = findBar(hud, 'mp');
 
-  function setSetupBusy(b, label) {
-    setup.busy = b;
-    Array.prototype.forEach.call(setupModal.querySelectorAll('button'), function (x) { x.disabled = b; });
-    if (b) setupMsg(label || 'กำลังทำงาน...');
-  }
+    var statsHTML = '<div style="background:#171526;padding:12px;border-radius:10px;margin-bottom:12px;border:1.5px solid var(--border-color);">' +
+      '<div style="font-size:15px;font-weight:700;color:var(--cyan);margin-bottom:6px;display:flex;justify-content:space-between;">' +
+        '<span>เลเวล: ' + rpgState.level + '</span>' +
+        '<span style="color:var(--gold);">แต้มสเตตัส (SP): ' + rpgState.sp + '</span>' +
+      '</div>' +
+      '<div class="hb-t" style="font-size:12px;margin-bottom:3px;">EXP: ' + rpgState.exp + ' / ' + rpgState.maxExp + '</div>' +
+      '<div class="hb-track" style="height:8px;margin-bottom:12px;"><div class="hb-fill" style="background:#c084fc;width:' + Math.min(100, (rpgState.exp/rpgState.maxExp)*100) + '%;"></div></div>' +
+      '</div>';
 
-  function applyStage(stage, autoOpen) {
-    setup.stage = stage || 'playing';
-    document.getElementById('setupbtn').style.display = setup.stage === 'playing' ? 'none' : '';
-    if (setup.stage === 'playing') { setupModal.style.display = 'none'; return; }
-    if (autoOpen) openSetup(false);
-  }
-
-  function openSetup(keep) {
-    var kind = setup.stage === 'world' ? 'world' : 'char';
-    var same = keep && setup.kind === kind && setup.fields.length;
-    var t = SETUP_TEXT[kind];
-    setup.kind = kind;
-    document.getElementById('setupTitle').textContent = t.title;
-    document.getElementById('setupIntro').textContent = t.intro;
-    document.getElementById('setupConceptLabel').textContent = t.conceptLabel;
-    document.getElementById('setupConcept').placeholder = t.conceptHint;
-    document.getElementById('setupOk').textContent = t.ok;
-    document.getElementById('setupPreset').style.display = kind === 'world' ? 'block' : 'none';
-    document.getElementById('setupAdd').style.display = kind === 'char' ? 'block' : 'none';
-    setupMsg('');
-    setupModal.style.display = 'flex';
-    if (same) { renderSetupForm(); return; }
-    setup.fields = [];
-    document.getElementById('setupConcept').value = '';
-    renderSetupForm();
-    if (kind === 'char') runDraft({});
-  }
-
-  function serializeFields() {
-    collectSetup();
-    return setup.fields
-      .filter(function (f) { return !(f.custom && !String(f.label || '').trim()); })
-      .map(function (f) {
-        return { key: f.key, label: f.label, type: f.type, value: f.value, hint: f.hint,
-                 options: f.options || [], custom: !!f.custom, required: !!f.required };
+    var curStats = {};
+    if (hud) {
+      hud.sections.forEach(function (s) {
+        if (s.key === 'stats') {
+          s.items.forEach(function (it) {
+            var valNum = parseInt(String(it.v).replace(/[^\-\d]/g, ''), 10) || 0;
+            curStats[it.k] = { label: it.k, val: valNum };
+          });
+        }
       });
-  }
-
-  function collectSetup() {
-    setup.fields.forEach(function (f) {
-      if (f.el) f.value = f.el.value;
-      if (f.labelEl) f.label = f.labelEl.value;
-    });
-  }
-
-  function renderSetupForm() {
-    var box = document.getElementById('setupForm');
-    box.innerHTML = '';
-    if (!setup.fields.length) {
-      box.appendChild(mk('div', 'hnote', setup.kind === 'world'
-        ? 'ยังไม่มีร่าง พิมพ์แนวโลกด้านบนแล้วกด ✨ ให้ AI ร่าง หรือ 🎲 สุ่มทั้งหมด'
-        : 'ยังไม่มีร่าง กด ✨ ให้ AI ร่าง'));
-      return;
     }
-    setup.fields.forEach(function (f) {
-      var wrap = mk('div', 'sf');
-      var head = mk('div', 'sf-head');
-      f.labelEl = null;
-      if (f.custom) {
-        var li = mk('input', 'sf-in');
-        li.type = 'text'; li.value = f.label || ''; li.placeholder = 'ชื่อช่อง';
-        f.labelEl = li;
-        head.appendChild(li);
-      } else {
-        head.appendChild(mk('label', '', f.label + (f.required ? ' *' : '')));
-      }
-      var tools = mk('span', 'sf-tools');
-      var btn;
-      if (f.custom) {
-        btn = mk('button', 'sf-mini', '✕');
-        btn.title = 'ลบช่องนี้';
+
+    var statsListHTML = '<div style="font-size:14px;margin-bottom:12px;">';
+    var statKeys = Object.keys(curStats);
+    if (!statKeys.length) statKeys = ['พลังโจมตี', 'ความแม่นยำ', 'ป้องกัน', 'ไหวพริบ'];
+    statKeys.forEach(function (k) {
+      var itemObj = curStats[k] || { label: k, val: 0 };
+      var addSign = itemObj.val >= 0 ? '+' : '';
+      statsListHTML += '<div class="stat-up-row">' +
+        '<span>' + itemObj.label + ' (<b>' + addSign + itemObj.val + '</b>)</span>' +
+        '<button class="stat-up-btn" data-sname="' + itemObj.label + '" ' + spBtnDis + '>+ อัปเกรด</button>' +
+        '</div>';
+    });
+    statsListHTML += '</div>';
+
+    var equipHTML = '<div style="background:#151325;padding:12px;border-radius:10px;border:1px solid var(--border-color);font-size:13px;margin-bottom:10px;">' +
+      '<div style="font-weight:700;color:var(--cyan);margin-bottom:6px;font-size:14px;">🛡️ อุปกรณ์ที่สวมใส่อยู่:</div>' +
+      '<div style="display:flex;flex-direction:column;gap:4px;">' +
+        '<div>อาวุธ: <b style="color:#f1f5f9;">' + (rpgState.equip.weapon || '(ยังไม่ได้สวมใส่)') + '</b></div>' +
+        '<div>ชุดป้องกัน: <b style="color:#f1f5f9;">' + (rpgState.equip.armor || '(ยังไม่ได้สวมใส่)') + '</b></div>' +
+        '<div>เครื่องประดับ: <b style="color:#f1f5f9;">' + (rpgState.equip.acc || '(ยังไม่ได้สวมใส่)') + '</b></div>' +
+      '</div>' +
+      '</div>';
+
+    var descText = (rpgState.appearance && rpgState.appearance.name)
+      ? ('ชื่อตัวละคร: <b>' + rpgState.appearance.name + '</b><br>ภูมิหลัง/ลุค: ' + (rpgState.appearance.vibe || '-') + '<br>' + [rpgState.appearance.hairStyle ? 'ผม' + rpgState.appearance.hairStyle : '', rpgState.appearance.hairColor ? 'สี' + rpgState.appearance.hairColor : '', rpgState.appearance.eyeColor ? 'ตา' + rpgState.appearance.eyeColor : ''].filter(Boolean).join(' · '))
+      : 'ข้อมูลตัวละครเอกของคุณ';
+
+    var descHTML = '<div style="background:#131120;padding:12px;border-radius:10px;font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:10px;border:1px solid var(--border-color);">' + descText + '</div>';
+
+    var parentBody = document.getElementById('hudBody');
+    if (parentBody && hudTab === 'overview') {
+      parentBody.innerHTML = '';
+      parentBody.appendChild(mk('div', '', ''));
+      parentBody.innerHTML = descHTML + statsHTML + statsListHTML + equipHTML;
+
+      // ลงทะเบียนกดปุ่มอัปเกรดค่าสเตตัสในหน้าจอ
+      var upBtns = parentBody.querySelectorAll('.stat-up-btn');
+      Array.prototype.forEach.call(upBtns, function (btn) {
         btn.addEventListener('click', function () {
-          collectSetup();
-          setup.fields.splice(setup.fields.indexOf(f), 1);
-          renderSetupForm();
+          if (rpgState.sp <= 0) return;
+          var statName = btn.getAttribute('data-sname');
+          playSfx('heal');
+
+          // หักลบ SP และเพิ่มแต้มสเตตัสเข้า HUD และ Properties
+          rpgState.sp -= 1;
+          if (hud) {
+            hud.sections.forEach(function (s) {
+              if (s.key === 'stats') {
+                s.items.forEach(function (it) {
+                  if (it.k === statName) {
+                    var valNum = parseInt(String(it.v).replace(/[^\-\d]/g, ''), 10) || 0;
+                    valNum += 1;
+                    it.v = (valNum >= 0 ? '+' : '') + valNum;
+                    
+                    // ปรับเลือดหรือมานาสูงสุดตามสัดส่วนของสเตตัสที่อัป
+                    if (statName === 'ป้องกัน' && hpBar) { hpBar.max = (hpBar.max || 100) + 12; hpBar.cur += 12; }
+                    if (statName === 'ไหวพริบ' && mpBar) { mpBar.max = (mpBar.max || 50) + 8; mpBar.cur += 8; }
+                  }
+                });
+              }
+            });
+          }
+          toast(['✅ เพิ่มค่า ' + statName + ' สำเร็จแล้ว (แต้มคงเหลือ: ' + rpgState.sp + ')']);
+          updateHudRpgClient_(true);
         });
-      } else {
-        btn = mk('button', 'sf-mini', '🎲');
-        btn.title = 'ให้ AI ร่างช่องนี้ใหม่';
-        btn.addEventListener('click', function () { runDraft({ only: f.key }); });
-      }
-      tools.appendChild(btn);
-      head.appendChild(tools);
-      wrap.appendChild(head);
-
-      var el;
-      var val = f.value || '';
-      if (f.type === 'textarea') {
-        el = mk('textarea', 'sf-in');
-        el.rows = Math.max(3, Math.min(12, val.split('\n').length + Math.floor(val.length / 45)));
-      } else if (f.type === 'select') {
-        el = mk('select', 'sf-in');
-        var opts = [''].concat(f.options || []);
-        if (val && opts.indexOf(val) < 0) opts.push(val);
-        opts.forEach(function (o) {
-          var op = mk('option', '', o || '(เลือก)');
-          op.value = o;
-          el.appendChild(op);
-        });
-      } else {
-        el = mk('input', 'sf-in');
-        el.type = 'text';
-        if (f.type === 'number') el.setAttribute('inputmode', 'numeric');
-      }
-      el.value = val;
-      f.el = el;
-      wrap.appendChild(el);
-      if (f.hint) wrap.appendChild(mk('small', 'sf-hint', f.hint));
-      box.appendChild(wrap);
-    });
-  }
-
-  function runDraft(opts) {
-    if (setup.busy) return;
-    var concept = opts.concept != null ? opts.concept : document.getElementById('setupConcept').value.trim();
-    var current = opts.fresh ? [] : serializeFields();
-    if (setup.kind === 'world' && !opts.only && !concept && !current.length) {
-      setupMsg('พิมพ์แนวโลกที่อยากเล่นก่อน หรือกด 🎲 สุ่มทั้งหมด');
-      return;
-    }
-    setSetupBusy(true, opts.only ? 'AI กำลังร่างช่องนี้ใหม่...' : 'AI กำลังร่าง...');
-    api('draft', { code: code, key: combinedKey(), kind: setup.kind, concept: concept, fields: current, only: opts.only || '' })
-      .then(function (res) {
-        setSetupBusy(false);
-        if (!res.ok) { setupMsg('⚠️ ' + res.error); return; }
-        setup.fields = res.fields;
-        renderSetupForm();
-        setupMsg('');
-      })
-      .catch(function (err) { setSetupBusy(false); setupMsg('⚠️ ' + err.message); });
-  }
-
-  function setupConfirm() {
-    if (setup.busy) return;
-    var list = serializeFields();
-    if (!list.length) { setupMsg('ยังไม่มีข้อมูลในฟอร์ม กด ✨ ให้ AI ร่างก่อน'); return; }
-    var missing = list.filter(function (f) { return f.required && !String(f.value || '').trim(); });
-    if (missing.length) {
-      setupMsg('⚠️ กรุณากรอกช่องที่มี * : ' + missing.map(function (f) { return f.label; }).join(', '));
-      return;
-    }
-
-    if (setup.kind === 'world') {
-      setSetupBusy(true, 'กำลังล็อกโลก...');
-      api('lockworld', { code: code, fields: list })
-        .then(function (res) {
-          setSetupBusy(false);
-          if (!res.ok) { setupMsg('⚠️ ' + res.error); return; }
-          setup.fields = [];
-          applyStage(res.stage, true);
-        })
-        .catch(function (err) { setSetupBusy(false); setupMsg('⚠️ ' + err.message); });
-      return;
-    }
-
-    setSetupBusy(true, 'กำลังสร้างตัวละครและเนื้อเรื่องลับ (อาจใช้เวลาสักครู่)...');
-    api('confirmchar', { code: code, key: combinedKey(), fields: list })
-      .then(function (res) {
-        setSetupBusy(false);
-        if (!res.ok) { setupMsg('⚠️ ' + res.error); return; }
-        setup.fields = [];
-        setupModal.style.display = 'none';
-        applyStage('playing');
-        curChoices = { list: res.choices || [], panel: !!res.panel };
-        if (res.hud !== undefined) setHud(res.hud, res.hudEvents);
-        add('user', res.sent);
-        add('model', res.text, { preferAi: true, visualScene: true });
-        syncGameBgmMood();
-        renderChoices();
-        showSkillPopups(res.skillEvents);
-        if (res.memPending) syncMemory(finishSync);
-      })
-      .catch(function (err) { setSetupBusy(false); setupMsg('⚠️ ' + err.message); });
-  }
-
-  // ---------- ปุ่มตัวเลือก & แผงใช้สกิล/ไอเท็ม ----------
-  var USABLE_GUESS = /skill|spell|magic|abilit|power|สกิล|เวท|พลัง|วิชา/i;
-
-  function usableLists() {
-    var skills = [], items = [];
-    if (!hud) return { skills: skills, items: items };
-    hud.sections.forEach(function (s) {
-      if (s.key === 'inventory') {
-        s.items.forEach(function (r) { items.push({ name: r.name, qty: r.qty, note: r.note || '' }); });
-        return;
-      }
-      if (s.type === 'skills') {
-        s.items.forEach(function (r) {
-          var note = (r.status === 'training' ? 'กำลังฝึก ' + r.progress + '%' : 'Lv' + r.level) + (r.cost ? ' · ' + r.cost : '');
-          skills.push({ name: r.name, note: note });
-        });
-        return;
-      }
-      var usable = s.usable === true || (s.usable === undefined && USABLE_GUESS.test(s.key + ' ' + s.label));
-      if (!usable) return;
-      s.items.forEach(function (r) {
-        var n = r.name || r.k;
-        if (n) skills.push({ name: n, note: r.note || r.v || '' });
       });
-    });
-    return { skills: skills, items: items };
-  }
-
-  function renderChoices() {
-    Array.prototype.forEach.call(document.querySelectorAll('.choices'), function (e) { e.remove(); });
-    var opts = (curChoices.list || []).map(function (t) { return { label: t, send: t }; });
-    if (!opts.length) opts = textChoices(lastModelText);
-    var u = usableLists();
-    var showUse = (curChoices.panel || (hud && hud.combat)) && (u.skills.length || u.items.length);
-    if (!opts.length && !showUse) return;
-
-    var box = mk('div', 'choices');
-    opts.forEach(function (o) {
-      var b = mk('button', 'chbtn', o.label);
-      b.addEventListener('click', function () { sendText(o.send); });
-      box.appendChild(b);
-    });
-    if (showUse) {
-      if (u.skills.length) {
-        var bs = mk('button', 'chbtn chuse', '✨ ใช้สกิล / เวท (' + u.skills.length + ')');
-        bs.addEventListener('click', function () { openUse('skill'); });
-        box.appendChild(bs);
-      }
-      if (u.items.length) {
-        var bi = mk('button', 'chbtn chuse', '🎒 ใช้ไอเท็ม (' + u.items.length + ')');
-        bi.addEventListener('click', function () { openUse('item'); });
-        box.appendChild(bi);
-      }
     }
-    chat.appendChild(box);
-    chat.scrollTop = chat.scrollHeight;
+
+    if (syncServer) {
+      api('hud_sync', { code: code, hud: hud, rpg: rpgState }).then(function (res) {
+        if (res && res.ok) {
+          if (res.hud) setHud(res.hud);
+          if (res.rpg) { rpgState = res.rpg; }
+        }
+      }).catch(function () {});
+    }
   }
 
-  var useModal = document.getElementById('useModal');
-  var useKind = 'skill';
-
+  // ---------- ระบบสวมใส่อุปกรณ์จากหน้ากระเป๋า (Weapon / Armor / Accessory) ----------
   function openUse(kind) {
     useKind = kind;
     var u = usableLists();
     var list = kind === 'skill' ? u.skills : u.items;
-    document.getElementById('useTitle').textContent = kind === 'skill' ? '✨ ใช้สกิล / เวท' : '🎒 ใช้ไอเท็ม';
+    document.getElementById('useTitle').textContent = kind === 'skill' ? '✨ เลือกใช้สกิล / คาถา' : '🎒 ช่องเก็บไอเท็ม & อุปกรณ์';
     var box = document.getElementById('useList');
     box.innerHTML = '';
-    if (!list.length) box.appendChild(mk('div', 'hnote', '(ไม่มีรายการ)'));
-    list.forEach(function (r) {
-      var b = mk('button', 'useit');
-      var left = mk('div', '', r.name);
-      if (r.note) left.appendChild(mk('small', '', r.note));
-      b.appendChild(left);
-      if (kind === 'item') b.appendChild(mk('b', '', '×' + r.qty));
-      b.addEventListener('click', function () { useEntry(r.name); });
-      box.appendChild(b);
-    });
+    if (!list.length) {
+      box.appendChild(mk('div', 'hnote', '(ไม่มีรายการไอเท็มในตัวขณะนี้)'));
+    } else {
+      list.forEach(function (r) {
+        var b = mk('div', 'useit');
+        var left = mk('div', '', r.name);
+        left.style.flex = '1';
+        if (r.note) left.appendChild(mk('small', '', r.note));
+        b.appendChild(left);
+        if (kind === 'item') {
+          b.appendChild(mk('b', '', '×' + r.qty));
+          var actionsBox = mk('div', '');
+          actionsBox.style.display = 'flex'; actionsBox.style.gap = '4px';
+
+          // ตรวจสอบข้อมูลว่าไอเท็มนั้นเป็นอุปกรณ์สวมใส่หรือไม่ [equip:type:stat:val]
+          var isEquip = String(r.note || '').match(/\[equip:([a-z_]+):([a-z_]+):(\d+)\]/i);
+          if (isEquip) {
+            var eqType = isEquip[1]; // 'weapon' | 'armor' | 'acc'
+            var eqStat = isEquip[2]; // 'atk' | 'def' | 'agi'
+            var eqVal = Number(isEquip[3]);
+            var isEquipped = rpgState.equip[eqType] === r.name;
+
+            var eqBtn = mk('button', 'vbtn', isEquipped ? '🧥 ถอดออก' : '⚔️ สวมใส่');
+            if (isEquipped) eqBtn.style.background = '#059669';
+            eqBtn.addEventListener('click', function () {
+              playSfx('heal');
+              var h = hud || (gameMode === 'story' && storySave && storySave.hud ? storySave.hud : null);
+              var statsSec = h ? h.sections.filter(function (s) { return s.key === 'stats'; })[0] : null;
+              var equipSec = h ? h.sections.filter(function (s) { return s.key === 'equipment'; })[0] : null;
+
+              var targetStatLabel = eqStat === 'atk' ? 'พลังโจมตี' : (eqStat === 'def' ? 'ป้องกัน' : 'ไหวพริบ');
+
+              if (isEquipped) {
+                // กรณีถอดออก: หักลบค่าสถิติ และถอดอาวุธ
+                rpgState.equip[eqType] = null;
+                if (statsSec) {
+                  statsSec.items.forEach(function (it) {
+                    if (it.k === targetStatLabel) {
+                      var val = parseInt(String(it.v).replace(/[^\-\d]/g, ''), 10) || 0;
+                      val -= eqVal;
+                      it.v = (val >= 0 ? '+' : '') + val;
+                    }
+                  });
+                }
+                if (equipSec) {
+                  equipSec.items.forEach(function (it) {
+                    if (it.k === (eqType === 'weapon' ? 'อาวุธ' : (eqType === 'armor' ? 'ชุดป้องกัน' : 'เครื่องประดับ'))) {
+                      it.v = '(ยังไม่ได้สวมใส่)';
+                    }
+                  });
+                }
+                toast(['🧥 ถอด "' + r.name + '" ออกแล้ว คืนสถานะ ' + targetStatLabel + ' -' + eqVal]);
+              } else {
+                // กรณีสวมใส่: ถอดชิ้นเก่าออกก่อน (ถ้ามีสวมใส่อยู่) แล้วสวมชิ้นใหม่บวกสเตตัส
+                var oldEquippedName = rpgState.equip[eqType];
+                if (oldEquippedName) {
+                  // ค้นหาอุปกรณ์ชิ้นเดิมเพื่อนำมาถอดออกก่อนหักค่าพลัง
+                  var invSec = h ? h.sections.filter(function (s) { return s.key === 'inventory'; })[0] : null;
+                  var oldIt = invSec ? invSec.items.filter(function (x) { return x.name === oldEquippedName; })[0] : null;
+                  var oldMatch = oldIt ? String(oldIt.note || '').match(/\[equip:([a-z_]+):([a-z_]+):(\d+)\]/i) : null;
+                  if (oldMatch) {
+                    var oldVal = Number(oldMatch[3]);
+                    if (statsSec) {
+                      statsSec.items.forEach(function (it) {
+                        if (it.k === targetStatLabel) {
+                          var val = parseInt(String(it.v).replace(/[^\-\d]/g, ''), 10) || 0;
+                          val -= oldVal;
+                          it.v = (val >= 0 ? '+' : '') + val;
+                        }
+                      });
+                    }
+                  }
+                }
+
+                rpgState.equip[eqType] = r.name;
+                if (statsSec) {
+                  statsSec.items.forEach(function (it) {
+                    if (it.k === targetStatLabel) {
+                      var val = parseInt(String(it.v).replace(/[^\-\d]/g, ''), 10) || 0;
+                      val += eqVal;
+                      it.v = (val >= 0 ? '+' : '') + val;
+                    }
+                  });
+                }
+                if (equipSec) {
+                  equipSec.items.forEach(function (it) {
+                    if (it.k === (eqType === 'weapon' ? 'อาวุธ' : (eqType === 'armor' ? 'ชุดป้องกัน' : 'เครื่องประดับ'))) {
+                      it.v = r.name;
+                    }
+                  });
+                }
+                toast(['⚔️ สวมใส่ "' + r.name + '" เพิ่มค่า ' + targetStatLabel + ' +' + eqVal]);
+              }
+
+              useModal.style.display = 'none';
+              updateHudRpgClient_(true);
+            });
+            actionsBox.appendChild(eqBtn);
+          } else {
+            var useBtn = mk('button', 'vbtn', '🧪 ใช้ไอเท็ม');
+            useBtn.addEventListener('click', function () { useEntry(r.name); });
+            actionsBox.appendChild(useBtn);
+          }
+          b.appendChild(actionsBox);
+        } else {
+          b.addEventListener('click', function () { useEntry(r.name); });
+        }
+        box.appendChild(b);
+      });
+    }
     useModal.style.display = 'flex';
   }
 
-  function useEntry(name) {
-    if (gameMode === 'story') {
-      useModal.style.display = 'none';
-      document.getElementById('useTarget').value = '';
-      storyUseSkillOrItem(useKind, name);
+  // ---------- ระบบสแกนหาและเปิดแผงร้านค้าเมื่อมีร้านค้าจริง (Contextual Shop Engine) ----------
+  var activeShopData = null;
+  var shopModal = document.getElementById('shopModal');
+
+  function scanAndShowShopInBubble_(node) {
+    var shopBtn = document.getElementById('top').querySelector('[data-shop-hook]');
+    if (shopBtn) shopBtn.remove();
+
+    if (!node || !node.shop) {
+      activeShopData = null;
       return;
     }
-    var target = document.getElementById('useTarget').value.trim();
-    var text = (useKind === 'skill' ? 'ใช้ ' : 'ใช้ไอเท็ม ') + name + (target ? ' กับ ' + target : '');
-    useModal.style.display = 'none';
-    document.getElementById('useTarget').value = '';
-    sendText(text);
+    activeShopData = node.shop;
+    
+    // สร้างปุ่มร้านค้าโชว์เด่นเป็นสง่าที่แถบเมนูด้านบนข้างๆ ปุ่มเสียงพากย์!
+    var btn = mk('button', 'chbtn chuse', '🏪 ร้านค้า: ' + node.shop.name);
+    btn.setAttribute('data-shop-hook', '1');
+    btn.style.padding = '6px 12px'; btn.style.fontSize = '12px'; btn.style.background = '#059669'; btn.style.borderColor = '#10b981';
+    btn.addEventListener('click', openShopModalUI);
+    var parentTop = document.getElementById('top').querySelector('span:last-child');
+    if (parentTop) {
+      parentTop.insertBefore(btn, parentTop.firstChild);
+    }
+    toast(['🏪 พ่อค้าบอกใบ้: มีร้านค้าร่วมฉาก "' + node.shop.name + '" แวะเข้ามาดูก่อนสิ!']);
   }
 
-  document.getElementById('useClose').addEventListener('click', function () { useModal.style.display = 'none'; });
+  function openShopModalUI() {
+    if (!activeShopData) return;
+    playSfx('click');
+    document.getElementById('shopTitle').textContent = '🏪 ' + activeShopData.name;
+    document.getElementById('shopKeeper').textContent = activeShopData.keeper;
+    
+    var moneyVal = getStoryMoney();
+    document.getElementById('shopUserMoney').textContent = '💰 ' + moneyVal;
 
-  var skillModal = document.getElementById('skillModal');
-  var skillQueue = [];
+    var body = document.getElementById('shopBody');
+    body.innerHTML = '';
+    activeShopData.items.forEach(function (it, idx) {
+      var row = mk('div', 'shop-row');
+      var info = mk('div', 'item-info');
+      info.appendChild(mk('div', 'item-name', it.name));
+      if (it.note) info.appendChild(mk('div', 'item-note', it.note));
+      row.appendChild(info);
 
-  function skField(label, text, cls) {
-    var box = document.getElementById('skBody');
-    box.appendChild(mk('div', 'skl', label));
-    box.appendChild(mk('div', 'skv' + (cls ? ' ' + cls : ''), text));
+      var buy = mk('button', 'buy-btn', '💰 ' + it.price + ' ซื้อ');
+      if (moneyVal < it.price) buy.disabled = true;
+      buy.addEventListener('click', function () {
+        playSfx('heal');
+        var h = (gameMode === 'story' && storySave && storySave.hud) ? storySave.hud : hud;
+        var invSec = h ? h.sections.filter(function (s) { return s.key === 'inventory'; })[0] : null;
+        if (!invSec) return;
+
+        // หักเงินและแอดไอเท็มเข้าตัวละคร
+        addStoryMoney(-it.price, []);
+        addStoryItem({ name: it.name, qty: 1, note: it.note }, []);
+        
+        toast(['💰 ซื้อ "' + it.name + '" สำเร็จ! เงินคงเหลือ: 💰 ' + getStoryMoney()]);
+        openShopModalUI();
+        if (gameMode === 'story') {
+          syncStoryServer(true);
+        } else {
+          api('hud_sync', { code: code, hud: hud, rpg: rpgState }).then(function (res) {
+            if (res && res.ok && res.hud) setHud(res.hud);
+          });
+        }
+      });
+      row.appendChild(buy);
+      body.appendChild(row);
+    });
+
+    shopModal.style.display = 'flex';
   }
 
-  function nextSkillPopup() {
-    var p = skillQueue.shift();
-    if (!p) { skillModal.style.display = 'none'; return; }
-    playSfx('heal');
-    var s = p.skill || {};
-    document.getElementById('skTitle').textContent = p.type === 'unlock' ? '🔓 ปลดล็อกสกิลแล้ว' : '✨ คุณได้รับสกิลใหม่';
-    document.getElementById('skName').textContent = s.name || '';
-    document.getElementById('skMeta').textContent = [s.kind,
-      s.status === 'training' ? 'กำลังฝึก ' + (s.progress || 0) + '% (ยังไม่ปลดล็อกเต็มที่)' : 'Lv' + (s.level || 1)]
-      .filter(Boolean).join(' · ');
-    var box = document.getElementById('skBody');
-    box.innerHTML = '';
-    if (p.reason) skField('เหตุผล', p.reason);
-    if (p.type !== 'unlock' && p.source) skField('ได้มาจาก', p.source);
-    if (s.cost) skField('ต้นทุน', s.cost);
-    if (s.limit) skField('ข้อจำกัด', s.limit);
-    if (s.risk) skField('ความเสี่ยง', s.risk, 'skrisk');
-    skillModal.style.display = 'flex';
-  }
-
-  function showSkillPopups(list) {
-    if (!list || !list.length) return;
-    skillQueue = skillQueue.concat(list);
-    if (skillModal.style.display !== 'flex') nextSkillPopup();
-  }
-
-  document.getElementById('skOk').addEventListener('click', nextSkillPopup);
-
-  document.getElementById('setupDraft').addEventListener('click', function () { runDraft({}); });
-  document.getElementById('setupRandom').addEventListener('click', function () { runDraft({ concept: 'สุ่ม', fresh: true }); });
-  document.getElementById('setupOk').addEventListener('click', setupConfirm);
-  document.getElementById('setupClose').addEventListener('click', function () {
-    if (setup.busy) return;
-    setupModal.style.display = 'none';
+  document.getElementById('shopClose').addEventListener('click', function () {
+    shopModal.style.display = 'none';
   });
-  document.getElementById('setupbtn').addEventListener('click', function () { openSetup(true); });
-  document.getElementById('setupAdd').addEventListener('click', function () {
-    collectSetup();
-    setup.fields.push({ key: 'custom_' + Date.now(), label: '', type: 'textarea', value: '', hint: '',
-                        options: [], custom: true, required: false });
-    renderSetupForm();
+
+  // ---------- ฟังก์ชันสร้างหน้าแต่งรูปอนิเมะตัวเรา (Avatar Creator Page) ----------
+  var playerAvaModal = document.getElementById('playerAvaModal');
+
+  function openPlayerAvatarCreator() {
+    stopAllSpeech();
+    document.getElementById('playerAvaImg').style.display = 'none';
+    document.getElementById('playerAvaLoad').style.display = 'none';
+    document.getElementById('avConfirmBtn').disabled = true;
+    document.getElementById('avConfirmBtn').textContent = '✅ ต้องเจนรูปก่อนเริ่มสุ่มเข้าเกม';
+    playerAvaModal.style.display = 'flex';
+  }
+
+  // ดึงสุ่มพรีเซ็ตอนิเมะสไตล์ Ikemen และ Bishoujo
+  var PRESET_HAIR_COLORS = ['เงินสว่างประกายขาว', 'ดำประกายน้ำเงิน', 'ทองบลอนด์ประกายหรูหรา', 'แดงชาดดุดัน', 'น้ำตาลช็อกโกแลตละมุน'];
+  var PRESET_EYE_COLORS = ['สีน้ำเงินไพลินเป็นประกายดั่งค่ำคืน', 'สีแดงทับทิมคมเข้มเรืองแสงเล็กน้อย', 'สีเหลืองอำพันประกายทอง', 'สีเขียวมรกตใสสว่างมีชีวิตชีวา', 'สีม่วงอเมทิสต์ลึกลับน่าค้นหา'];
+
+  document.getElementById('avGenBtn').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = '🎨 AI กำลังระบายสีรูปพอร์ทเทรต...';
+    document.getElementById('playerAvaImg').style.display = 'none';
+    document.getElementById('playerAvaLoad').style.display = 'flex';
+    document.getElementById('avConfirmBtn').disabled = true;
+
+    var name = document.getElementById('avName').value.trim() || 'ผู้กล้า';
+    var appearance = {
+      name: name,
+      vibe: document.getElementById('avVibe').value,
+      hairStyle: document.getElementById('avHairStyle').value,
+      hairColor: document.getElementById('avHairColor').value,
+      eyeColor: document.getElementById('avEyeColor').value,
+      outfit: document.getElementById('avOutfit').value,
+      feature: document.getElementById('avFeature').value,
+      extra: ''
+    };
+
+    api('player_avatar', {
+      code: code,
+      key: combinedKey(),
+      name: name,
+      appearance: appearance
+    }).then(function (res) {
+      btn.disabled = false;
+      btn.textContent = '🎨 ให้ AI วาดรูปตัวเรา';
+      document.getElementById('playerAvaLoad').style.display = 'none';
+      if (res && res.ok && res.imageData) {
+        compressImageForSheet_(res.imageData, 'char').then(function (compactUrl) {
+          rpgState.appearance = appearance;
+          var img = document.getElementById('playerAvaImg');
+          img.src = compactUrl;
+          img.style.display = 'block';
+          
+          document.getElementById('avConfirmBtn').removeAttribute('disabled');
+          document.getElementById('avConfirmBtn').textContent = '✅ ยืนยันแต่งหน้าและเข้าสู้เนื้อเรื่องบทที่ 1 ทันที';
+          
+          // บันทึกรูปโปรไฟล์ลง IndexedDB และส่งไปเซฟเข้า Google Sheet Visuals
+          var playerRec = {
+            key: 'char:__player__',
+            kind: 'char',
+            name: name + ' (ตัวคุณ)',
+            aliases: [],
+            prompt: res.prompt || '',
+            seed: res.seed || 12345,
+            desc: res.desc || '',
+            imageData: compactUrl
+          };
+          upsertLocalVisualMem_(playerRec, true);
+          api('visual_save', { code: code, entityKey: 'char:__player__', name: name + ' (ตัวคุณ)', imageData: compactUrl, force: true }).catch(function () {});
+        });
+      } else {
+        toast(['⚠️ วาดภาพอนิเมะตัวเราล้มเหลวชั่วคราว ลองกดระบายสีใหม่อีกครั้งครับ']);
+      }
+    }).catch(function (e) {
+      btn.disabled = false;
+      btn.textContent = '🎨 ให้ AI วาดรูปตัวเรา';
+      document.getElementById('playerAvaLoad').style.display = 'none';
+      toast(['⚠️ ไม่สามารถเชื่อมต่อกับ AI วาดภาพได้: ' + e.message]);
+    });
   });
-  document.getElementById('setupPreset').addEventListener('click', function () {
-    if (setup.busy) return;
-    setSetupBusy(true, 'กำลังใช้โลกพรีเซ็ต...');
-    api('usepreset', { code: code, preset: 'magic' })
-      .then(function (res) {
-        setSetupBusy(false);
-        if (!res.ok) { setupMsg('⚠️ ' + res.error); return; }
-        setup.fields = [];
-        applyStage(res.stage, true);
-      })
-      .catch(function (err) { setSetupBusy(false); setupMsg('⚠️ ' + err.message); });
+
+  document.getElementById('avSkipBtn').addEventListener('click', function () {
+    stopAllSpeech();
+    playerAvaModal.style.display = 'none';
+    clearVisualsForPlayerInIdb_(code);
+    var name = document.getElementById('avName').value.trim() || 'ตัวเอก';
+    rpgState.appearance = { name: name, vibe: 'ผู้ผจญภัยลึกลับ' };
+    
+    // ยิง Blueprint เพื่อเริ่มบทที่ 1 แบบ Fast Start!
+    startStoryProgPipeline_(document.getElementById('stWorldIn').value.trim(), document.getElementById('stCharIn').value.trim(), name);
   });
+
+  document.getElementById('avConfirmBtn').addEventListener('click', function () {
+    stopAllSpeech();
+    playerAvaModal.style.display = 'none';
+    var name = document.getElementById('avName').value.trim() || 'ตัวเอก';
+    startStoryProgPipeline_(document.getElementById('stWorldIn').value.trim(), document.getElementById('stCharIn').value.trim(), name);
+  });
+
+  function startStoryProgPipeline_(w, c, charName) {
+    document.getElementById('storyFormArea').style.display = 'none';
+    document.getElementById('storyProgArea').style.display = 'block';
+    storyStartModal.style.display = 'flex';
+    runStoryGenStep();
+  }
+
+  // ปรับการโหลดเปิดโหมดสัญญากดเริ่มเรื่องให้แต่งหน้าก่อนในรอบแรก
+  document.getElementById('openStoryStart').addEventListener('click', function () {
+    modal.style.display = 'none';
+    openStoryCreator();
+  });
+  document.getElementById('stGoBtn').addEventListener('click', function () {
+    storyStartModal.style.display = 'none';
+    openPlayerAvatarCreator();
+  });
+  document.getElementById('stRandBtn').addEventListener('click', function () {
+    storyStartModal.style.display = 'none';
+    openPlayerAvatarCreator();
+  });
+
 
   // =========================================================================
-  // ⚡ STORY MODE v5 + Hybrid Audio + BGM + Permanent Visuals
+  // ⚡ STORY MODE v6 + HUD & Shop Integration
   // =========================================================================
   var MAX_AUTO_RETRIES = 20;
   var storyBook = null;
@@ -2664,6 +2254,9 @@
     bgChapterPromises = {};
     storyBook = null;
     storySave = null;
+    var sbtn = document.getElementById('top').querySelector('[data-shop-hook]');
+    if (sbtn) sbtn.remove();
+    document.getElementById('hudPlayerAva').style.display = 'none';
     document.getElementById('endingsbtn').style.display = 'none';
     document.getElementById('rewindbtn').style.display = 'none';
     document.getElementById('bgGenBadge').style.display = 'none';
@@ -2680,17 +2273,8 @@
     document.getElementById('rewindbtn').style.display = '';
   }
 
+  // ---------- หน้าต่างสุ่มร่างเนื้อเรื่องสั้นและ Blueprint ----------
   var storyStartModal = document.getElementById('storyStartModal');
-  document.getElementById('openStoryStart').addEventListener('click', function () {
-    modal.style.display = 'none';
-    openStoryCreator();
-  });
-  document.getElementById('storyStartClose').addEventListener('click', function () {
-    storyGenState.aborted = true;
-    storyGenState.busy = false;
-    clearStoryTimers();
-    storyStartModal.style.display = 'none';
-  });
 
   function openStoryCreator() {
     clearStoryTimers();
@@ -2704,25 +2288,12 @@
     storyStartModal.style.display = 'flex';
   }
 
-  document.getElementById('stGoBtn').addEventListener('click', function () {
-    startStoryGeneration(document.getElementById('stWorldIn').value.trim(), document.getElementById('stCharIn').value.trim());
-  });
-  document.getElementById('stRandBtn').addEventListener('click', function () {
-    startStoryGeneration('', '');
-  });
-  document.getElementById('stRetryBtn').addEventListener('click', function () {
+  document.getElementById('storyStartClose').addEventListener('click', function () {
+    storyGenState.aborted = true;
+    storyGenState.busy = false;
     clearStoryTimers();
-    document.getElementById('stRetryBtn').style.display = 'none';
-    document.getElementById('stProgSub').style.color = '#aaa';
-    runStoryGenStep();
+    storyStartModal.style.display = 'none';
   });
-
-  function setStoryProg(pct, title, sub, subColor) {
-    document.getElementById('stProgFill').style.width = pct + '%';
-    if (title) document.getElementById('stProgTitle').textContent = title;
-    if (sub) document.getElementById('stProgSub').textContent = sub;
-    document.getElementById('stProgSub').style.color = subColor || '#aaa';
-  }
 
   function startStoryGeneration(wConcept, cConcept) {
     stopAllSpeech();
@@ -2734,11 +2305,7 @@
     bgSessionToken += 1;
     bgChapterPromises = {};
     storyGenState = { step: 0, world: wConcept, char: cConcept, chaptersMeta: [], busy: true, retryCount: 0, aborted: false };
-    document.getElementById('storyFormArea').style.display = 'none';
-    document.getElementById('storyProgArea').style.display = 'block';
-    document.getElementById('stRetryBtn').style.display = 'none';
-    document.getElementById('storyStartClose').textContent = 'ยกเลิก';
-    runStoryGenStep();
+    openPlayerAvatarCreator();
   }
 
   function runStoryGenStep() {
@@ -2760,6 +2327,8 @@
         key: combinedKey(),
         worldConcept: storyGenState.world,
         charConcept: storyGenState.char,
+        appearance: rpgState.appearance,
+        keepPlayerAvatar: true,
         isRetry: storyGenState.retryCount > 0
       })
         .then(function (res) {
@@ -2778,7 +2347,7 @@
     var ch1Info = storyGenState.chaptersMeta[0];
     var ch1Title = ch1Info ? ch1Info.title : 'บทเปิดเรื่อง';
     setStoryProg(65,
-      '⚡ ขั้นที่ 2/2: กำลังเขียนฉากเปิดเรื่อง บทที่ 1 — "' + ch1Title + '"' + retryNote,
+      '⚡ ขั้นที่ 2/2: กำลังเขียนฉากเปิดเรื่อง บทที่ 1 — \"' + ch1Title + '\"' + retryNote,
       'เรื่อง: ' + (storyGenState.title || '-') + '\nเมื่อบทที่ 1 เสร็จจะเข้าเล่นได้ทันที ส่วนบทที่ 2–5 AI จะปั่นขนานตามหลังให้เอง!');
 
     api('story_chap', { code: code, key: combinedKey(), chapter: 1 })
@@ -2786,7 +2355,7 @@
         if (storyGenState.aborted) return;
         if (!res.ok) throw new Error(res.error);
         storyGenState.retryCount = 0;
-        setStoryProg(100, '✅ บทที่ 1 พร้อมแล้ว! กำลังเข้าสู่โลก "' + (storyGenState.title || '') + '"...', 'ปล่อยบทที่ 2–5 ให้ AI หลายตัวช่วยกันเขียนขนานเบื้องหลัง...', '#86efac');
+        setStoryProg(100, '✅ บทที่ 1 พร้อมแล้ว! กำลังเข้าสู่โลก \"' + (storyGenState.title || '') + '\"...', 'ปล่อยบทที่ 2–5 ให้ AI หลายตัวช่วยกันเขียนขนานเบื้องหลัง...', '#86efac');
         storyGenState.busy = false;
         document.getElementById('storyStartClose').textContent = 'ปิด';
         try { localStorage.removeItem(localStoryKey()); } catch (e) {}
@@ -2801,7 +2370,7 @@
   }
 
   function isFatalApiKeyError(msg) {
-    return /API key ไม่ถูกต้อง|ยังไม่ได้ใส่ API key|\b401\b/i.test(String(msg || ''));
+    return /API key ไม่ถูกต้อง|ยังไม่ได้ใส่ API key|\\b401\\b/i.test(String(msg || ''));
   }
 
   function onStoryGenError(err) {
@@ -2998,6 +2567,7 @@
         currentNode: book.start_node,
         turn: 1,
         hud: cloneObj(book.initial_hud),
+        rpg: { level: 1, exp: 0, maxExp: 100, sp: 2, equip: { weapon: null, armor: null, acc: null }, appearance: bp.player_appearance || null },
         combatState: null,
         dead: false,
         unlockedEndings: [],
@@ -3006,8 +2576,24 @@
       };
     }
 
+    if (storySave.rpg) {
+      rpgState = storySave.rpg;
+    }
+
     chat.innerHTML = '';
     add('model', '📖 ' + storyBook.title + '\n' + (storyBook.world_summary || ''), { silent: true });
+    
+    // โหลดแสดงรูปโปรไฟล์ผู้เล่นที่แต่งตัวไว้ขึ้นมาโชว์ใน HUD ซ้ายบนของฉาก!
+    var pPic = findLocalVisualMatch('char', 'char:__player__');
+    if (pPic && pPic.imageData) {
+      var hudAva = document.getElementById('hudPlayerAva');
+      var hudImg = document.getElementById('hudPlayerImg');
+      if (hudAva && hudImg) {
+        hudImg.src = pPic.imageData;
+        hudAva.style.display = 'block';
+      }
+    }
+
     setHud(storySave.hud);
     updateEndingsBtnLabel();
 
@@ -3163,12 +2749,28 @@
 
     storySave.currentNode = nodeId;
     var evOut = isReload ? { events: [], popups: [] } : applyNodeEffects(node);
+
+    // ตรวจจับและเปิดสแกนร้านค้าตามฉากจริง
+    scanAndShowShopInBubble_(node);
+
+    // อัปเดตบรรทัดเป้าหมายรายบทให้อินทิเกรตตามจริง
+    if (node.goal && storySave.hud && storySave.hud.meta) {
+      storySave.hud.meta.goal = node.goal;
+    }
+
     var isMilestoneScene = (storySave.turn === 1 && nodeId === storyBook.start_node) || node.type === 'ending';
 
     var header = '🔢 Turn: ' + storySave.turn + (node.chapter ? ' · บทที่ ' + node.chapter : '') +
       (node.title ? ' — ' + node.title : '');
     var locLine = [node.location ? '📍 ' + node.location : '', node.time ? '🕐 ' + node.time : ''].filter(Boolean).join('  |  ');
     var enemyInNode = (node.type === 'combat' && node.combat && node.combat.enemy) ? node.combat.enemy : '';
+
+    // เก็บประวัติแชทลง SaveData
+    if (!isReload && !ctxOpts.historyReplay) {
+      storySave.historyLog.push({ role: 'user', text: cleanTextForSpeech(lastUserActionText || '') });
+      storySave.historyLog.push({ role: 'model', text: header + '\n' + node.text });
+      if (storySave.historyLog.length > 30) storySave.historyLog.shift();
+    }
 
     add('model', header + (locLine ? '\n' + locLine : '') + '\n\n' + node.text, {
       silent: !!silentAudio,
@@ -3222,6 +2824,7 @@
           maxHp: scale,
           atkDc: node.combat.atk_dc || 12,
           enemyDmg: node.combat.enemy_dmg || 14,
+          exp_reward: node.combat.exp_reward || 65,
           moves: node.combat.enemy_moves || ['พุ่งเข้าโจมตีอย่างจัง'],
           partPool: node.combat.part_debuffs || ['เสียจังหวะชั่วคราว'],
           debuffs: [],
@@ -3263,7 +2866,7 @@
   function renderStoryChoiceButtons(choices, allowEmpty) {
     Array.prototype.forEach.call(document.querySelectorAll('.choices'), function (e) { e.remove(); });
     var u = usableLists();
-    var healItems = u.items.filter(function (it) { return /\[usable:|ฟื้นฟู|ยา/i.test(it.name + ' ' + it.note); });
+    var healItems = u.items.filter(function (it) { return /\\[usable:|ฟื้นฟู|ยา/i.test(it.name + ' ' + it.note); });
     if (!choices.length && !healItems.length && allowEmpty) return;
 
     var box = mk('div', 'choices');
@@ -3283,7 +2886,7 @@
     });
 
     if (u.items.length) {
-      var bi = mk('button', 'chbtn chuse', '🎒 ใช้ไอเท็มในกระเป๋า (' + u.items.length + ')');
+      var bi = mk('button', 'chbtn chuse', '🎒 ใช้ไอเท็มในกระเบ๋า (' + u.items.length + ')');
       bi.addEventListener('click', function () { openUse('item'); });
       box.appendChild(bi);
     }
@@ -3291,10 +2894,13 @@
     chat.scrollTop = chat.scrollHeight;
   }
 
+  var lastUserActionText = '';
+
   function chooseStoryOption(ch) {
     stopAllSpeech();
     playSfx('click');
     saveCheckpoint();
+    lastUserActionText = ch.text;
     var ev = [];
     if (ch.req_item && ch.consume_item) removeStoryItem(ch.req_item, 1, ev);
     if (ch.req_money) addStoryMoney(-ch.req_money, ev);
@@ -3312,6 +2918,7 @@
 
     stopAllSpeech();
     saveCheckpoint();
+    lastUserActionText = text;
     add('user', text);
     setBusy(true, 'กำลังประเมินผลคำตอบของคุณ...');
 
@@ -3346,7 +2953,7 @@
     if (!st) return 1;
     for (var i = 0; i < st.items.length; i++) {
       if (keywordRegex.test(st.items[i].k)) {
-        var n = parseInt(String(st.items[i].v).replace(/[^\-\d]/g, ''), 10);
+        var n = parseInt(String(st.items[i].v).replace(/[^\\-\\d]/g, ''), 10);
         if (isFinite(n)) return n;
       }
     }
@@ -3415,8 +3022,8 @@
     if (!it) return;
     var note = it.note || '';
     var ev = [];
-    var mHp = note.match(/\[usable:hp:(\d+)\]/i);
-    var mMp = note.match(/\[usable:mp:(\d+)\]/i);
+    var mHp = note.match(/\\[usable:hp:(\\d+)\\]/i);
+    var mMp = note.match(/\\[usable:mp:(\\d+)\\]/i);
     if (mHp) {
       changeStoryBar('hp', Number(mHp[1]), ev);
       removeStoryItem(name, 1, ev);
@@ -3430,7 +3037,7 @@
       removeStoryItem(name, 1, ev);
       playSfx('heal');
     } else {
-      toast(['📌 "' + name + '" เป็นไอเท็มสำคัญ/เนื้อเรื่อง เก็บไว้ใช้เมื่อเจอตัวเลือกที่ตรงกัน']);
+      toast(['📌 \"' + name + '\" เป็นไอเท็มสำคัญ/เนื้อเรื่อง เก็บไว้ใช้เมื่อเจอตัวเลือกที่ตรงกัน']);
       return;
     }
     setHud(storySave.hud, ev);
@@ -3477,7 +3084,7 @@
       var sk = skSec && skSec.items.filter(function (x) { return x.name === act.name; })[0];
       if (!sk) return;
       var costNum = 0;
-      var cm = String(sk.cost || '').match(/(\d+)/);
+      var cm = String(sk.cost || '').match(/(\\d+)/);
       if (cm) costNum = Number(cm[1]);
       var mpBar = storySave.hud.bars[1] || findBar(storySave.hud, 'mp');
       if (mpBar && costNum > 0 && mpBar.cur < costNum) {
@@ -3487,7 +3094,7 @@
       if (mpBar && costNum > 0) changeStoryBar(mpBar.key, -costNum, events);
       add('user', '✨ ใช้สกิล: ' + sk.name);
 
-      var healMatch = String(sk.note || '').match(/\[heal:(\d+)\]/i);
+      var healMatch = String(sk.note || '').match(/\\[heal:(\\d+)\\]/i);
       if (healMatch) {
         var hAmt = Number(healMatch[1]) + (sk.level - 1) * 5;
         changeStoryBar('hp', hAmt, events);
@@ -3495,7 +3102,7 @@
         logs.push('💚 ' + sk.name + ' ฟื้นฟูพลังชีวิตของคุณ!');
       } else {
         playSfx('dice');
-        var pMatch = String(sk.note || '').match(/\[power:(\d+)\]/i);
+        var pMatch = String(sk.note || '').match(/\\[power:(\\d+)\\]/i);
         var basePow = pMatch ? Number(pMatch[1]) : 32;
         var sTotal = roll + atkMod + 3;
         logs.push('🎲 ทอยสกิล D30: ' + roll + ' + โบนัส ' + (atkMod + 3) + ' = ' + sTotal + ' (DC ' + cs.atkDc + ')');
@@ -3503,14 +3110,14 @@
           var sDmg = basePow + Math.max(0, atkMod * 3) + (roll >= 24 ? 12 : 0);
           cs.curHp = Math.max(0, cs.curHp - sDmg);
           landedHit = true;
-          logs.push('🔥 "' + sk.name + '" ปะทะเป้าหมายอย่างรุนแรง!');
+          logs.push('🔥 \"' + sk.name + '\" ปะทะเป้าหมายอย่างรุนแรง!');
           if (cs.partPool.length && cs.debuffs.length < 3) {
             var sdb = cs.partPool[cs.debuffs.length % cs.partPool.length];
             if (cs.debuffs.indexOf(sdb) < 0) { cs.debuffs.push(sdb); events.push('⚔️ ' + cs.enemy + ': ' + sdb); }
           }
         } else {
           cs.curHp = Math.max(0, cs.curHp - Math.round(basePow * 0.4));
-          logs.push('⚡ "' + sk.name + '" เฉี่ยวเป้าหมายไป สร้างความเสียหายได้เพียงบางส่วน');
+          logs.push('⚡ \"' + sk.name + '\" เฉี่ยวเป้าหมายไป สร้างความเสียหายได้เพียงบางส่วน');
         }
       }
     } else if (act.kind === 'item') {
@@ -3518,9 +3125,9 @@
       var it = inv && inv.items.filter(function (x) { return x.name === act.name; })[0];
       if (!it) return;
       var note = it.note || '';
-      var cDmg = note.match(/\[combat_dmg:(\d+)\]/i);
-      var uHp = note.match(/\[usable:hp:(\d+)\]/i);
-      var uMp = note.match(/\[usable:mp:(\d+)\]/i);
+      var cDmg = note.match(/\\[combat_dmg:(\\d+)\\]/i);
+      var uHp = note.match(/\\[usable:hp:(\\d+)\\]/i);
+      var uMp = note.match(/\\[usable:mp:(\\d+)\\]/i);
       if (!cDmg && !uHp && !uMp && !/ยา|ฟื้น|ระเบิด|มีดสั้น|ยันต์/i.test(it.name + ' ' + note)) {
         toast(['📌 ไอเท็มนี้ใช้ในการต่อสู้ไม่ได้']);
         return;
@@ -3565,11 +3172,24 @@
 
     if (landedHit) setTimeout(function () { playSfx('slash'); }, 120);
 
+    // ปราบมอนสำเร็จ: อัปเวลและแจกสเตตัส SP อัตโนมัติ!
     if (cs.curHp <= 0) {
       syncCombatHudBar();
       setTimeout(function () { playSfx('heal'); }, 220);
       events.push('🏆 เอาชนะ ' + cs.enemy + ' สำเร็จ!');
-      add('model', logs.join('\n') + '\n\n🏆 ' + cs.enemy + ' ล้มลงหมดสภาพ การต่อสู้ยุติลงด้วยชัยชนะของคุณ!');
+      
+      var expGained = cs.exp_reward || 65;
+      rpgState.exp += expGained;
+      while (rpgState.exp >= rpgState.maxExp) {
+        rpgState.exp -= rpgState.maxExp;
+        rpgState.level += 1;
+        rpgState.maxExp = Math.round(rpgState.maxExp * 1.35);
+        rpgState.sp += 3;
+        events.push('🎉 LEVEL UP! เลเวล ' + rpgState.level + ' (+3 แต้มอัปสเตตัส SP)');
+      }
+      storySave.rpg = rpgState;
+
+      add('model', logs.join('\\n') + '\\n\\n🏆 ' + cs.enemy + ' ล้มลงหมดสภาพ รับค่าประสบการณ์ +' + expGained + ' EXP และเงินสะสมเพิ่มขึ้น!');
       var winNode = cs.winNext;
       storySave.combatState = null;
       storySave.hud.combat = null;
@@ -3721,12 +3341,14 @@
       currentNode: storyBook.start_node,
       turn: 1,
       hud: cloneObj(storyBook.initial_hud),
+      rpg: { level: 1, exp: 0, maxExp: 100, sp: 2, equip: { weapon: null, armor: null, acc: null }, appearance: rpgState.appearance },
       combatState: null,
       dead: false,
       unlockedEndings: keptEndings,
       checkpoints: [],
       historyLog: []
     };
+    rpgState = storySave.rpg;
     chat.innerHTML = '';
     add('model', '🔄 เริ่มต้นการเดินทางครั้งใหม่ของตัวละครเดิมใน "' + storyBook.title + '"', { silent: true });
     setHud(storySave.hud);
@@ -3754,7 +3376,7 @@
       }
     }
     var bStart = mk('button', 'choice', '🔄 เริ่มต้นตั้งแต่ฉากที่ 1 ใหม่ (ตัวละครเดิม)');
-    bStart.style.marginTop = '10px'; bStart.style.textAlign = 'center';
+    bStart.style.marginTop = '10px'; bStart.style.textalign = 'center';
     bStart.addEventListener('click', restartSameStoryCharacter);
     list.appendChild(bStart);
     document.getElementById('rewindModal').style.display = 'flex';
@@ -3783,3 +3405,4 @@
 </script>
 </body>
 </html>
+
